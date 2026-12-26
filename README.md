@@ -10,7 +10,13 @@ This is a fork of [nasa-jpl/osr-rover-code](https://github.com/nasa-jpl/osr-rove
 
 ## Try it
 
-On Ubuntu 24.04 (on Windows, [use WSL](ROS/osr_playground/README.md)):
+**On Windows,** open PowerShell and paste this. It installs everything and puts a shortcut on your desktop ([details](ROS/osr_playground/README.md)):
+
+```powershell
+irm https://raw.githubusercontent.com/fahmeddd/osr-redesign/master/setup/install-windows.ps1 | iex
+```
+
+**On Ubuntu 24.04:**
 
 ```bash
 sudo apt update && sudo apt install -y git
@@ -38,7 +44,7 @@ The rover drives a 1.5 m square in a 3D viewer. The [playground guide](ROS/osr_p
 | [`hardware/motor_board`](hardware/motor_board) | Design sheet and KiCad 10 project for the redesigned motor board | New |
 | [`hardware/jpl_reference`](hardware/jpl_reference) | JPL's stock board files, unmodified | JPL |
 | [`ROS`](ROS), everything else | Rover code: steering, drivers, Gazebo simulation | JPL |
-| [`setup`](setup) | Raspberry Pi setup, plus `playground.sh` for a laptop | JPL, plus new |
+| [`setup`](setup) | Raspberry Pi setup, plus installers for a laptop | JPL, plus new |
 
 JPL's original front page is [README_JPL.md](README_JPL.md). It mentions ROS 2 Foxy, but the code now targets **ROS 2 Jazzy**.
 

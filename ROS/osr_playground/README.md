@@ -6,25 +6,27 @@ Drive JPL's Open Source Rover software before you own the rover. JPL's real stee
 
 ROS 2 runs most smoothly on Linux. WSL gives you a real Ubuntu inside Windows, and its windows appear on your normal desktop.
 
-1. Open PowerShell as administrator and run `wsl --install -d Ubuntu-24.04`. Restart if it asks, then pick a username and password in the Ubuntu window.
-2. In the Ubuntu window, download the repo and run the setup script:
+1. Open **PowerShell** from the Start menu. The normal one is fine.
+2. Paste this and press Enter:
 
-   ```bash
-   sudo apt update && sudo apt install -y git
-   mkdir -p ~/osr_ws/src
-   git clone https://github.com/fahmeddd/osr-redesign.git ~/osr_ws/src/osr-rover-code
-   bash ~/osr_ws/src/osr-rover-code/setup/playground.sh
+   ```powershell
+   irm https://raw.githubusercontent.com/fahmeddd/osr-redesign/master/setup/install-windows.ps1 | iex
    ```
 
-   The folder is named `osr-rover-code` on purpose: JPL's own scripts expect that name.
+3. Follow what it says. The first time, it asks you to **restart and paste the same line again**. It then asks you to choose an Ubuntu username and password, and downloads a few GB.
+4. Double-click **Rover playground** on your desktop.
 
-3. Open a **new** Ubuntu window and run:
+If anything stops partway, paste the same line again. It skips whatever is already done.
 
-   ```bash
-   ros2 launch osr_playground playground.launch.py
-   ```
+From then on, open **Ubuntu 24.04** from the Start menu whenever this guide shows a command. To start the rover from there:
 
-A window called RViz opens and the rover drives a 1.5 m square. Press `Ctrl+C` in the terminal to stop.
+```bash
+ros2 launch osr_playground playground.launch.py
+```
+
+If the 3D window is blank or closes by itself, the graphics driver is the usual cause. Run `export LIBGL_ALWAYS_SOFTWARE=1` first, then the launch command again.
+
+A window called RViz opens and the rover drives a 1.5 m square. Press `Ctrl+C` in the terminal to stop. Red "process has died" lines after that are normal: it means you stopped them.
 
 ## 2. What you are looking at
 
