@@ -30,6 +30,7 @@ The rover drives a 1.5 m square in a 3D viewer. The [playground guide](ROS/osr_p
 | Folder | What it is | From |
 |---|---|---|
 | [`docs/ROADMAP.md`](docs/ROADMAP.md) | The plan, phase by phase | New |
+| [`docs/DECISIONS.md`](docs/DECISIONS.md) | Why each choice was made, and what would change it | New |
 | [`ROS/osr_playground`](ROS/osr_playground) | Virtual control board, rover model and guide | New |
 | [`hardware/motor_board`](hardware/motor_board) | Design sheet for the redesigned motor board | New |
 | [`hardware/jpl_reference`](hardware/jpl_reference) | JPL's stock board files, unmodified | JPL |
@@ -41,6 +42,7 @@ JPL's original front page is [README_JPL.md](README_JPL.md). It mentions ROS 2 F
 ## Changes to JPL's code
 
 - `osr_launch.py` declares `publish_transform`. Without it, the launch file for the real rover stops at startup.
+- `roboclaw_wrapper.py` reports wheel angle after the gearbox (it was 26.9 times too large) and the correct motor current in `/drive_state`.
 
 ## License
 

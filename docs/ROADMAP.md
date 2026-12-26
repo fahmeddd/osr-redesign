@@ -2,7 +2,9 @@
 
 Build JPL's rover in four phases, redesigning the electronics and software to be better and cheaper. Mechanical parts stay exactly as JPL designed them.
 
-The rule that ties it together: **software runs against the virtual board first, then real hardware takes its place.** Because the ROS topics stay the same, the code above them never has to change.
+The rule that ties it together: **software runs against the virtual board first, then real hardware takes its place.** Because the ROS topics stay the same, the steering code above them doesn't have to change.
+
+The reasons behind the choices here are in [DECISIONS.md](DECISIONS.md).
 
 ## Phase 0: Drive it in software
 
@@ -10,16 +12,19 @@ The rule that ties it together: **software runs against the virtual board first,
 
 - [x] JPL's steering code driving a virtual rover ([`osr_playground`](../ROS/osr_playground))
 - [x] Fix JPL's rover launch file, which stopped on an undeclared setting
+- [x] Fix the wheel angle and motor current that JPL's RoboClaw driver reports
+- [x] Stop the rover if its position updates stop
 - [ ] Get the playground running on my own laptop
 - [ ] Fix the back-wheel steering (exercise 3 in the playground guide)
 - [ ] Drive the same code in JPL's [Gazebo simulation](../ROS/osr_gazebo), which adds real physics
-- [ ] Offer both fixes back to JPL
+- [ ] Offer the fixes back to JPL
 
 ## Phase 1: Control board and Pi
 
-*Goal: a Raspberry Pi running this code, powered by a motor board I designed.*
+*Goal: a Raspberry Pi running this code, powered by a motor board I designed. This board stays in the rover for good.*
 
 **Hardware**
+- [ ] Settle the driver board's outline, holes and connectors first, so this board can carry two of them later
 - [ ] Finish reviewing JPL's board, then design and order mine ([design sheet](../hardware/motor_board))
 - [ ] Pass every mark on the design sheet
 
@@ -33,15 +38,25 @@ The rule that ties it together: **software runs against the virtual board first,
 *Goal: one motor holding its speed on my own driver channel, measured against a RoboClaw.*
 
 **Hardware**
-- [ ] Design a PCB with a Raspberry Pi Pico 2, three motor channels and two servo headers. Solder one channel
-- [ ] Current sensing on each motor, and encoders powered from 3.3 V so they connect straight to the Pico
+- [ ] A driver board that fits the RoboClaw space (95 × 85 mm): a Pico 2, three DRV8262 channels and two servo outputs. Build one channel
+- [ ] Current limit in hardware, set to 6 A. The STOP line wired straight to the driver enables
+- [ ] Pico powered from the board, so unplugging USB doesn't switch it off
+- [ ] Encoders on 3.3 V, with footprints for pull-up resistors
+- [ ] Filled copper for motor current, not JPL's 1.2 mm traces
 
 **Software**
-- [ ] Pico firmware: count encoder pulses, hold speed with PID, limit current, stop if commands go quiet for 0.5 s
-- [ ] A ROS node that takes `/cmd_drive`, talks to the Pico over USB, and publishes `/drive_state`. This replaces `virtual_board` for one wheel
-- [ ] Update the virtual motor to match the measured one, so later simulations are realistic
+- [ ] Pico firmware: time encoder pulses, hold speed with PID, latch a fault after 1 s stalled, brake if the Pi is silent for 0.2 s
+- [ ] A ROS node that takes `/cmd_drive`, talks to the Pico over USB and publishes `/drive_state` with all six wheel names. It brakes if commands are older than 0.5 s
+- [ ] Set `duty_mode: false` on the RoboClaw, so the comparison is fair
+- [ ] Update the virtual motor to match the measured one
 
-**Pass marks:** speed within 5% of target, stall current at or below the set limit, stops within 0.5 s of losing commands, under $10 in parts per channel.
+**Pass marks**
+- [ ] Speed within 5% of target at 10, 20 and 100 RPM
+- [ ] With 16.8 V and a bench limit above 5 A, a blocked wheel's **motor** current stays at 6 A, then faults
+- [ ] 10 minutes at a steady 3 A inside the driver's rated temperature
+- [ ] Braking starts within 0.5 s when the ROS node is killed, when USB is pulled, and when the firmware is halted
+- [ ] The STOP line stops the wheel with the firmware halted
+- [ ] About $10–15 in parts per channel
 
 If a channel fails, fall back to RoboClaws. The Phase 1 board keeps their sockets.
 
@@ -50,31 +65,40 @@ If a channel fails, fall back to RoboClaws. The Phase 1 board keeps their socket
 *Goal: the whole drivetrain running on blocks, with no RoboClaws and no separate servo board.*
 
 **Hardware**
-- [ ] Two Picos, one per side, each running three motors and two servos
-- [ ] Fits the stock mounting holes
+- [ ] Two fully built driver boards, one per side, on the Phase 1 board. No new board design
 
 **Software**
 - [ ] The board node covers all six wheels and four corners: `/cmd_drive`, `/cmd_corner`, `/drive_state`, `/corner_state`
+- [ ] Find each Pico by its serial number, so left and right can't swap
+- [ ] Any fault stops all six wheels and stays latched until reset
 - [ ] Servo calibration kept in a config file
-- [ ] Any fault on one side stops all six wheels
 - [ ] Every steering change passes in simulation before it runs on hardware
 
-**Pass marks:** each wheel within 5% of its calculated speed in a turn, steering within 2°, and the Pi stays up with all four servos stalled.
+**Pass marks**
+- [ ] Each wheel within 5% of its calculated speed in a turn
+- [ ] Steering within 2° after calibration
+- [ ] The Pi stays up with all four servos stalled
+- [ ] The STOP line stops all six wheels with both Picos halted
 
 ## Phase 4: Battery and first drive
 
 *Goal: the finished rover driving on its battery.*
 
 **Hardware**
-- [ ] A cutoff circuit that disconnects the battery at 13.2 V and stays off until power is cycled
-- [ ] Emergency stop that cuts motor power but leaves the Pi running
+- [ ] Fit the cutoff parts on the Phase 1 board: disconnect at 12.8 V after 1–2 s, and stay off until power is cycled
+- [ ] Emergency-stop button in the motor power line. The Pi stays on
 
 **Software**
-- [ ] Battery monitor node: warn at 14.4 V, half speed at 14.0 V, clean shutdown at 13.6 V
-- [ ] Keep total current under 8 A, so the 10 A fuse never blows mid-drive
+- [ ] Battery monitor node: warn at 14.4 V, half speed at 14.0 V, clean shutdown at 13.6 V. Each step latches
+- [ ] Read the INA260 at 10–20 Hz and keep the **total** under 7.5 A by lowering the motor current limits
 - [ ] Phone dashboard: voltage, current, energy left, and each wheel
-- [ ] Stop within 0.5 s if the gamepad disconnects
+- [ ] Brake within 0.5 s of losing the gamepad. Linux can keep repeating the last stick position for seconds, so "no messages" is not enough to detect it
 - [ ] Record every drive with `ros2 bag`
+
+**Pass marks**
+- [ ] The four battery steps act in order, including during a sudden 10 A load
+- [ ] Under 1 mA at the battery lead when switched off, and after the cutoff trips
+- [ ] Pulling the gamepad's battery with the stick held forward stops the rover
 
 Voltages are for a 4-cell LiPo and are starting points to tune.
 

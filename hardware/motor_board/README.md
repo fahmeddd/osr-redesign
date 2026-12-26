@@ -1,28 +1,74 @@
 # My motor board
 
-JPL's control board is really two boards. The **brain board** holds the Raspberry Pi connection, status lights and emergency-stop inputs. The **motor board** takes the battery, makes the supply voltages, and drives the wheels and steering. This folder is for a redesigned motor board. The brain board stays stock.
+JPL's control board is really two boards. The **brain board** holds the Raspberry Pi connection, status lights and emergency-stop inputs, and stays stock. The **motor board** takes the battery and makes the supply voltages. This folder is for my redesign of the motor board.
 
-Nothing is drawn yet. This page is the design sheet to draw from. Pin and net data below was read from JPL's layout file ([v2.0.3, KiCad](../jpl_reference/control_board)), so confirm it against the schematic PDF as you go.
+Nothing is drawn yet. This is the design sheet to draw from. The reasons behind each choice are in [DECISIONS.md](../../docs/DECISIONS.md). Net and pin data was read from JPL's layout file ([v2.0.3](../jpl_reference/control_board)), so confirm it against the schematic PDF as you draw.
 
-## What changes
+**This board stays in the rover for good.** It is the power and Pi board. It carries RoboClaws in Phase 2. In Phase 3, two driver boards take their place.
 
-| # | Change | Why |
+## Power path
+
+Each block passes the full rover current, in this order:
+
+```
+battery ─► fuse ─► reverse-battery ─► main switch ─► current ─┬─► LOGIC: three 5 V regulators
+ (J1)    (+ D1)    protection        (soft start)    sensor   │
+                                                              └─► MOTOR: stop link ─► RoboClaws,
+                                                                                      later drivers
+```
+
+| Block | Requirement | What it fixes |
 |---|---|---|
-| 1 | Correct the PCA9685 and INA260 footprints | Servo-driver power pins don't line up, and one INA260 header has to be cut by hand |
-| 2 | Separate 5 V rails for the Pi and the servos | They share one rail today, so a straining servo can dip it and reset the Pi |
-| 3 | A real 5 A power path to the Pi 5 | The ribbon cable can't carry it, so builders solder on a cut USB-C cable |
-| 4 | Two or three locking connector families | Stock uses five, and loose plugs shake free |
-| 5 | Regulators built onto the board | Replaces plug-in modules. Keep module sockets beside them as a fallback |
+| Ground | Battery negative joins the ground plane in copper. **No J4 or J5** | Stock connects battery negative to ground only through an external power meter. Without the meter, the board is dead |
+| Fuse, D1 | Fuse first, nearest the battery. D1 stays across it, cathode to the battery side | D1 lets braking current return to the battery if the fuse blows |
+| Reverse protection | P-channel MOSFET, 40 V or more, 5 mΩ or less, with a gate zener | With a reversed battery, current can flow through D1 even after the fuse blows |
+| Main switch | A small switch drives the gate of a second P-channel MOSFET, with a slow turn-on | Replaces R1, which leaks current around the switch when it is "off" |
+| Battery light (R6) | Moved after the main switch | It drains the battery whenever it is plugged in |
+| Current sensor | INA260 always fitted, with R30 as bypass for bring-up | The current budget and battery monitor depend on it |
+| MOTOR line | Separate from LOGIC, through a removable link | An emergency stop can cut the motors and leave the Pi running |
+| Cutoff | Unpopulated footprints that can pull the main-switch gate off | Phase 4 adds the cutoff without a new board |
 
-Hardware battery cutoff waits for Phase 4. The RoboClaw sockets stay until Phase 3.
+When both MOSFETs are placed correctly, the main switch's own body diode still lets braking current back to the battery while it is off. Check this in the schematic: source toward the battery, drain toward the rover.
 
-## What must not change
+**Plugging in a battery causes a voltage spike.** The cable's inductance and the board's ceramic capacitors ring like a bell, to about twice the supply or more. For 16.8 V, plan on 34–40 V. So:
 
-The board has to plug into JPL's brain board, so this 20-pin connector (J21) is fixed:
+- A 470–1000 µF, 35 V or higher electrolytic capacitor where power enters. Its internal resistance damps the ringing.
+- A TVS diode with about 18 V standoff on LOGIC, and one on MOTOR for braking energy.
+- Regulator chips that operate to 36 V or more and survive at least 40 V.
+
+## Regulators
+
+A buck regulator switches the battery on and off very quickly, then smooths the result with a coil and capacitors. The fraction of time it is on sets the output:
+
+$$D = \frac{V_\text{out}}{V_\text{in}}$$
+
+From a full battery to 5.1 V, that is $D = 5.1/16.8 = 0.30$, which any buck chip handles easily.
+
+**Build the same 6 A regulator three times:**
+
+| Rail | Feeds | Worst-case load |
+|---|---|---|
+| 5.1 V, Pi | Pi 5, the 3.3 V regulator, and encoders through a 0.5 A resettable fuse | 5 A |
+| 5 V, servos left | Two steering servos | 4.2 A stalled |
+| 5 V, servos right | Two steering servos | 4.2 A stalled |
+
+Four stalled servos draw about 8.3 A at 5 V, which is why one 5–6 A regulator is not enough.
+
+- At least 1000 µF across the servo connectors, split between the two sides.
+- Copy the datasheet's layout exactly. The loop from input capacitor to switch to ground must be as small as possible.
+- A solder jumper between each regulator and its rail, so each can be tested alone.
+- Fallback sockets for two modules: one for the Pi rail, one feeding both servo rails. Check the module's drawing against the footprint. Newer Pololu parts may not match the stock pinout.
+- **No 12 V regulator.** It feeds only a light, a test point and spare connectors. Keep the socket, and keep J21 pins 9, 10 and 15 wired.
+
+**Pi power:** a locking 2-pin connector and a ready-made USB-C power lead, 18–20 AWG and short. The Pi 5 can't tell that this supply is good for 5 A, so once the rail is proven, set `PSU_MAX_CURRENT=5000` on the Pi. Never plug in a wall adapter while the board is connected: both share one 5 V net, so the adapter would feed the whole board.
+
+## Connector to the brain board
+
+This 20-pin connector (J21) is fixed. All 20 pins were checked against its mate on the brain board.
 
 | Pin | Signal | Pin | Signal |
 |---|---|---|---|
-| 1 | +5 V | 2 | +5 V |
+| 1 | +5 V (Pi rail) | 2 | +5 V (Pi rail) |
 | 3 | TXD (Pi to RoboClaws) | 4 | RXD |
 | 5 | GND | 6 | GND |
 | 7 | I2C SCL | 8 | I2C SDA |
@@ -33,55 +79,45 @@ The board has to plug into JPL's brain board, so this 20-pin connector (J21) is 
 | 17 | ALERT (INA260) | 18 | OE (servo enable) |
 | 19 | E_STOP | 20 | E_STOP2 |
 
-Also fixed: the board outline, the mounting holes, and JPL's reference designators (J21, U1 and so on), because every OSR guide and forum post uses them.
+## Connector to each driver board
 
-One consequence of change 2: pins 1 and 2 feed the Pi through the ribbon cable, so they belong on the **Pi's** 5 V rail, not the servos'.
+Two of these, one per side of the rover. They are unused until Phase 3, but have to be on the board from the start.
 
-## Findings from the review so far
+| Connector | Pins |
+|---|---|
+| Power (XT30) | MOTOR+, GND |
+| 6-pin locking, same family as the motor plugs | 5 V servo ×2, GND ×2, STOP, OE |
 
-**The 12 V rail isn't needed to drive.** On the stock boards it reaches only an indicator light (through R8), a test point, a spare screw terminal (J6), an Arduino header (J24) and two test headers (J20, J30). No motor, servo, sensor or computer uses it. Leaving it out saves the hardest regulator on the board: at low battery its input is barely above 12 V.
+**STOP** goes low if any of the three stock stop lines goes low. On the driver board it must reach the driver chips' enable pins directly, so the wheels stop even if the Pico has crashed. Today those lines end at the RoboClaws and would do nothing without them. Data goes to each Pico over USB.
 
-*Suggestion:* leave the 12 V regulator unpopulated, but keep its socket and pins 9, 10 and 15 wired. A future add-on can then have 12 V for the price of a module.
+## Space
 
-**D1 is a return path, not battery protection.** D1 sits across the fuse, pointing back toward the battery. In normal driving no current flows through it. When a wheel slows down, its motor acts as a generator, and D1 lets that current return to the battery even if the fuse has blown.
-
-Two things follow:
-
-- Swapping D1 for a MOSFET "ideal diode" would gain nothing, so drop that idea from the plan.
-- I found no part that protects against a battery connected backwards. Only the keyed XT30 plug prevents it. Decide whether your board should add that protection.
-
-## Regulators to design
-
-A buck regulator switches the battery on and off very quickly, then smooths the result with a coil and capacitors. The fraction of time it is on sets the output:
-
-$$D = \frac{V_\text{out}}{V_\text{in}}$$
-
-From a full battery (16.8 V) to 5.1 V, that is $D = 5.1/16.8 = 0.30$, a comfortable 30%. For 12 V from a 13.2 V battery, $D = 0.91$, which many chips can't do. That is why the 12 V rail is hard.
-
-| Rail | Feeds | Size it for |
-|---|---|---|
-| 5.1 V, Pi | Raspberry Pi 5 and the 3.3 V regulator | 5 A |
-| 5 V, servos | Four steering servos | Four times one servo's stall current, from its datasheet |
-
-- Use a chip with the switch built in, rated for 30 V input or more.
-- Copy the datasheet's layout exactly. The loop from input capacitor to switch to ground must be as small as possible.
-- Put a solder jumper between each regulator and its rail, so you can test it alone.
-- Encoders take 3.3–5 V. Stock feeds them 5 V from the shared rail, so choose which new rail they belong to.
+- Keep JPL's outline, mounting holes and reference designators (J21, U1 and so on).
+- The brain board covers part of the top on 10 mm standoffs. Put tall parts underneath, where there is 30 mm.
+- The RoboClaws occupy about 95 × 85 mm, on both faces. **Each driver board has to fit that area,** one on top and one underneath. Draw that outline and its mounting holes before ordering this board.
+- Correct the PCA9685 and INA260 footprints, which don't line up on the stock board.
+- D1's printed arrow on the stock board points the opposite way from the schematic. Follow the schematic and draw a clear cathode bar.
+- Copper width for 10 A is about 5 mm per layer (1 oz, outer layer, 20 °C rise). Use filled areas for everything in the power path.
 
 ## Before ordering
 
+- [ ] Driver board outline, holes and connectors settled, and shown to fit
 - [ ] Schematic redrawn, and every connector compared with JPL's pin by pin
+- [ ] Continuity traced on paper: battery to every regulator, and every ground back to the battery
 - [ ] A labeled test point on every rail
-- [ ] Every power trace sized for its real current
-- [ ] ERC and DRC pass with zero errors
+- [ ] ERC and DRC pass with zero errors, and heights checked in the 3D view
 - [ ] Layout printed at full size with the real parts laid on it
 
 ## Pass marks
 
-- [ ] Each regulator holds within 5%, from no load to full load, before its jumper is closed
-- [ ] Every rail is still within 5% with the supply at 13.2 V
-- [ ] The Pi's rail stays above 4.75 V while a 3–5 A load switches on and off on the servo rail
-- [ ] A Pi 5 boots and runs a stress test from this board with no under-voltage warning
-- [ ] The board bolts to the stock holes, with no cut headers or spliced cables
+First power-up is always from a bench supply at 14.8 V with a 1 A limit, never the battery. Raise the limit for each load test: about 2.5 A for the Pi rail, 5 A for both servo rails together. You need power resistors as test loads.
 
-First power-up is always from a bench supply set to 14.8 V with a 1 A limit, never the battery.
+- [ ] Reversed supply, 0.1 A limit: almost no current flows
+- [ ] Main switch off: under 1 mA drawn at the battery lead
+- [ ] Each regulator holds within 5% from no load to full load, before its jumper is closed
+- [ ] The Pi rail measures 5.0–5.2 V **at the Pi** under full load
+- [ ] Every rail is still in range with the supply at 12.8 V
+- [ ] The Pi rail stays in range while an 8–9 A load switches on and off on the servo rails
+- [ ] A Pi 5 runs a stress test with USB devices attached and no under-voltage warning
+- [ ] Pulling the MOTOR link kills the motor supply and leaves the Pi running
+- [ ] The board bolts to the stock holes, with no cut headers or spliced cables
