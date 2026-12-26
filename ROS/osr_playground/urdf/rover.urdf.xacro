@@ -1,0 +1,114 @@
+<?xml version="1.0"?>
+<!-- A simple rover made of boxes and cylinders. Wheel positions come from JPL's
+     osr_params.yaml, so changing a dimension there changes the picture and the math together.
+     Axes: x forward, y left, z up. base_link sits on the ground under the rover's center. -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="osr_playground">
+  <xacro:property name="params_file" value="$(find osr_bringup)/config/osr_params.yaml"/>
+  <xacro:property name="dims" value="${xacro.load_yaml(params_file)['rover']['ros__parameters']['rover_dimensions']}"/>
+  <xacro:property name="d1" value="${dims['d1']}"/>
+  <xacro:property name="d2" value="${dims['d2']}"/>
+  <xacro:property name="d3" value="${dims['d3']}"/>
+  <xacro:property name="d4" value="${dims['d4']}"/>
+  <xacro:property name="r" value="${dims['wheel_radius']}"/>
+  <xacro:property name="arm_z" value="0.24"/>
+  <xacro:property name="arm_y" value="0.165"/>
+
+  <material name="gold"><color rgba="0.85 0.62 0.25 1"/></material>
+  <material name="metal"><color rgba="0.72 0.74 0.78 1"/></material>
+  <material name="rubber"><color rgba="0.13 0.13 0.15 1"/></material>
+  <material name="mark"><color rgba="0.95 0.45 0.15 1"/></material>
+
+  <link name="base_link">
+    <visual>
+      <origin xyz="0 0 0.29"/>
+      <geometry><box size="0.356 0.254 0.141"/></geometry>
+      <material name="gold"/>
+    </visual>
+    <visual>  <!-- mast, on the front so you can see which way it faces -->
+      <origin xyz="0.13 0 0.45"/>
+      <geometry><box size="0.02 0.02 0.2"/></geometry>
+      <material name="metal"/>
+    </visual>
+  </link>
+  <link name="camera">
+    <visual>
+      <geometry><box size="0.06 0.12 0.05"/></geometry>
+      <material name="mark"/>
+    </visual>
+  </link>
+  <joint name="camera_mount" type="fixed">
+    <parent link="base_link"/><child link="camera"/>
+    <origin xyz="0.145 0 0.56"/>
+  </joint>
+
+  <!-- A straight bar between two points in the x-z plane -->
+  <xacro:macro name="bar" params="y x1 z1 x2 z2">
+    <visual>
+      <origin xyz="${(x1+x2)/2} ${y} ${(z1+z2)/2}" rpy="0 ${-atan2(z2-z1, x2-x1)} 0"/>
+      <geometry><box size="${sqrt((x2-x1)**2+(z2-z1)**2)} 0.016 0.024"/></geometry>
+      <material name="metal"/>
+    </visual>
+  </xacro:macro>
+
+  <xacro:macro name="wheel" params="name parent xyz">
+    <link name="wheel_${name}">
+      <visual>
+        <origin rpy="${pi/2} 0 0"/>
+        <geometry><cylinder radius="${r}" length="0.052"/></geometry>
+        <material name="rubber"/>
+      </visual>
+    </link>
+    <link name="stripe_${name}">  <!-- so you can see the wheel spin -->
+      <visual>
+        <geometry><box size="${1.7*r} 0.056 0.016"/></geometry>
+        <material name="mark"/>
+      </visual>
+    </link>
+    <joint name="stripe_${name}_mount" type="fixed">
+      <parent link="wheel_${name}"/><child link="stripe_${name}"/>
+    </joint>
+    <joint name="drive_${name}" type="continuous">
+      <parent link="${parent}"/><child link="wheel_${name}"/>
+      <origin xyz="${xyz}"/><axis xyz="0 1 0"/>
+    </joint>
+  </xacro:macro>
+
+  <xacro:macro name="corner" params="name x y">
+    <link name="steer_${name}">
+      <visual>
+        <origin xyz="0 0 ${(arm_z+2*r+0.01)/2-r}"/>
+        <geometry><box size="0.03 0.03 ${arm_z-2*r-0.01}"/></geometry>
+        <material name="metal"/>
+      </visual>
+    </link>
+    <joint name="corner_${name}" type="revolute">
+      <parent link="base_link"/><child link="steer_${name}"/>
+      <origin xyz="${x} ${y} ${r}"/><axis xyz="0 0 1"/>
+      <limit lower="-2.0" upper="2.0" effort="10" velocity="3.5"/>
+    </joint>
+    <xacro:wheel name="${name}" parent="steer_${name}" xyz="0 0 0"/>
+  </xacro:macro>
+
+  <xacro:macro name="side" params="s dir">
+    <link name="arms_${s}">
+      <xacro:bar y="${dir*arm_y}" x1="${-d2}" z1="${arm_z}" x2="0" z2="0.29"/>
+      <xacro:bar y="${dir*arm_y}" x1="0" z1="0.29" x2="0.115" z2="0.19"/>
+      <xacro:bar y="${dir*arm_y}" x1="0.115" z1="0.19" x2="${d3}" z2="${arm_z}"/>
+      <xacro:bar y="${dir*arm_y}" x1="0.115" z1="0.19" x2="0" z2="${r}"/>
+      <visual>  <!-- axle out to the middle wheel -->
+        <origin xyz="0 ${dir*(arm_y+d4)/2} ${r}"/>
+        <geometry><box size="0.02 ${d4-arm_y} 0.02"/></geometry>
+        <material name="metal"/>
+      </visual>
+    </link>
+    <joint name="arms_${s}_mount" type="fixed">
+      <parent link="base_link"/><child link="arms_${s}"/>
+    </joint>
+    <xacro:corner name="${s}_front" x="${d3}" y="${dir*d1}"/>
+    <xacro:corner name="${s}_back" x="${-d2}" y="${dir*d1}"/>
+    <xacro:wheel name="${s}_middle" parent="base_link" xyz="0 ${dir*d4} ${r}"/>
+  </xacro:macro>
+
+  <xacro:side s="left" dir="1"/>
+  <xacro:side s="right" dir="-1"/>
+</robot>

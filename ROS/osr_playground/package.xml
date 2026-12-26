@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>osr_playground</name>
+  <version>0.1.0</version>
+  <description>Drive JPL's Open Source Rover software with no hardware, using a virtual control board.</description>
+  <maintainer email="9075373+fahmeddd@users.noreply.github.com">Fahim Ahmed</maintainer>
+  <license>Apache-2.0</license>
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>geometry_msgs</exec_depend>
+  <exec_depend>nav_msgs</exec_depend>
+  <exec_depend>sensor_msgs</exec_depend>
+  <exec_depend>osr_interfaces</exec_depend>
+  <exec_depend>osr_control</exec_depend>
+  <exec_depend>osr_bringup</exec_depend>
+  <exec_depend>robot_state_publisher</exec_depend>
+  <!-- rviz2 is also needed to see the rover. It is left out so the Raspberry Pi does not install it. -->
+  <exec_depend>xacro</exec_depend>
+  <test_depend>python3-pytest</test_depend>
+  <export><build_type>ament_python</build_type></export>
+</package>

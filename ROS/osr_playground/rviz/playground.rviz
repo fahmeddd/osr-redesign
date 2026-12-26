@@ -1,0 +1,65 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+Visualization Manager:
+  Class: ""
+  Displays:
+    - Class: rviz_default_plugins/Grid
+      Name: Ground (0.5 m squares)
+      Enabled: true
+      Value: true
+      Cell Size: 0.5
+      Plane Cell Count: 14
+      Plane: XY
+      Color: 110; 116; 128
+      Alpha: 0.5
+    - Class: rviz_default_plugins/RobotModel
+      Name: Rover
+      Enabled: true
+      Value: true
+      Description Source: Topic
+      Description Topic:
+        Value: /robot_description
+        Durability Policy: Transient Local
+      Visual Enabled: true
+    - Class: rviz_default_plugins/Odometry
+      Name: Where the rover thinks it has been
+      Enabled: true
+      Value: true
+      Topic:
+        Value: /odom
+      Keep: 1000
+      Position Tolerance: 0.05
+      Angle Tolerance: 0.2
+      Covariance:
+        Value: false
+      Shape:
+        Value: Arrow
+        Color: 255; 115; 40
+        Alpha: 1
+        Shaft Length: 0.05
+        Shaft Radius: 0.008
+        Head Length: 0.03
+        Head Radius: 0.018
+  Global Options:
+    Fixed Frame: odom
+    Background Color: 32; 35; 42
+    Frame Rate: 30
+  Tools:
+    - Class: rviz_default_plugins/MoveCamera
+  Views:
+    Current:
+      Class: rviz_default_plugins/Orbit
+      Name: Current View
+      Distance: 3.6
+      Pitch: 0.75
+      Yaw: 3.9
+      Focal Point:
+        X: 0.75
+        Y: 0.75
+        Z: 0
+Window Geometry:
+  Height: 800
+  Width: 1280
+  X: 0
+  Y: 0
