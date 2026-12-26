@@ -42,7 +42,7 @@ The rover drives a 1.5 m square in a 3D viewer. The [playground guide](ROS/osr_p
 | [`docs/DECISIONS.md`](docs/DECISIONS.md) | Why each choice was made, and what would change it | New |
 | [`ROS/osr_playground`](ROS/osr_playground) | Virtual control board, rover model and guide | New |
 | [`hardware/motor_board`](hardware/motor_board) | Design sheet and KiCad 10 project for the redesigned motor board | New |
-| [`hardware/jpl_reference`](hardware/jpl_reference) | JPL's stock board files, unmodified | JPL |
+| [`hardware/jpl_reference`](hardware/jpl_reference) | JPL's stock board files and rover CAD, unmodified | JPL |
 | [`ROS`](ROS), everything else | Rover code: steering, drivers, Gazebo simulation | JPL |
 | [`setup`](setup) | Raspberry Pi setup, plus installers for a laptop | JPL, plus new |
 
