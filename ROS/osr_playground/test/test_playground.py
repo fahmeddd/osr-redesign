@@ -2,26 +2,10 @@
 import math
 
 import pytest
-from osr_control.kinematics import RoverDimensions, RoverKinematics
+from osr_control.kinematics import RoverKinematics
 from osr_playground.board_model import CORNER, DRIVE, BoardModel, step_toward
 from osr_playground.joint_relay import joint_angle
-
-DIMS = RoverDimensions(d1=0.177, d2=0.310, d3=0.274, d4=0.253, wheel_radius=0.075)
-# Where each wheel touches the ground: (x forward, y left)
-SPOT = {
-    'left_front': (DIMS.d3, DIMS.d1), 'left_middle': (0, DIMS.d4), 'left_back': (-DIMS.d2, DIMS.d1),
-    'right_front': (DIMS.d3, -DIMS.d1), 'right_middle': (0, -DIMS.d4), 'right_back': (-DIMS.d2, -DIMS.d1)}
-
-
-def slip(corner, drive, v, w):
-    """How fast [m/s] each wheel scrapes sideways or skids, if the body moves at (v, w)."""
-    out = {}
-    for k, (x, y) in SPOT.items():
-        steer = -getattr(corner, k + '_pos', 0.0)          # z-up angle
-        roll = getattr(drive, k + '_vel') * DIMS.wheel_radius * (-1 if 'right' in k else 1)
-        out[k] = math.hypot(v - w * y - roll * math.cos(steer), w * x - roll * math.sin(steer))
-    return out
-
+from osr_playground.scrape import DIMS, SPOT, slip
 
 @pytest.fixture
 def kin():
@@ -70,7 +54,7 @@ def test_front_and_middle_wheels_roll_cleanly(kin, radius, v):
     assert max(s[k] for k in SPOT if 'back' not in k) < 1e-9
 
 
-@pytest.mark.xfail(reason='Exercise 3 in the README: improve the back-wheel steering')
+@pytest.mark.xfail(reason='The first exercise in docs/START_HERE.md: improve the back-wheel steering')
 def test_back_wheels_roll_cleanly(kin):
     # Left and right turns, forward and reverse. All of them have to pass together.
     assert max(max(s['left_back'], s['right_back'])

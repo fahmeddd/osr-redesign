@@ -118,7 +118,7 @@ The rover keeps going for 2 seconds after your last key press, then stops. That 
 
 **2. Make the motors worse.** In `launch/playground.launch.py`, find the `virtual_board` line and add `parameters=[{'max_accel': 3.0}]`. This is a weak motor or a heavy rover. Watch how the corners change, and work out why.
 
-**3. Improve JPL's back-wheel steering.** The back wheels sit $d_2 = 0.310$ m from center and the front wheels $d_3 = 0.274$ m. In normal turns, JPL's code uses $d_3$ for both, so the back wheels point slightly wrong and scrape:
+**3. Improve JPL's back-wheel steering.** *[START_HERE.md](../../docs/START_HERE.md) walks through this one step by step.* The back wheels sit $d_2 = 0.310$ m from center and the front wheels $d_3 = 0.274$ m. In normal turns, JPL's code uses $d_3$ for both, so the back wheels point slightly wrong and scrape:
 
 | Turning radius | Back-wheel scrape, as a share of driving speed |
 |---|---|

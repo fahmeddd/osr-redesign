@@ -22,6 +22,7 @@ setup(
     entry_points={'console_scripts': [
         'virtual_board = osr_playground.virtual_board:main',
         'joint_relay = osr_playground.joint_relay:main',
+        'scrape = osr_playground.scrape:main',
         'drive_square = osr_playground.drive_square:main',
     ]},
 )
