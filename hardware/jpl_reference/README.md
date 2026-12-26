@@ -11,7 +11,6 @@ From `electrical/pcb/control_board`.
 - **Read the schematic:** `control_board/documentation/schematics.pdf`
 - **Open it in KiCad 10:** `control_board/Control_Boards.kicad_pro`
 - **Order the brain board:** `control_board/gerbers/gerber_files/brain_board_v2.0.3.zip`
-
 - **See it in 3D:** open the board in KiCad and press Alt+3. The part models are in `control_board/3d_models`. On Linux, the two DC-10 regulators won't show, because the board asks for `DC-10.STEP` and the file is `DC-10.step`.
 
 Left out to keep this repo small: the layout images and JPL's documentation scripts.
