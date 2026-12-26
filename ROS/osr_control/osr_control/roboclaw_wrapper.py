@@ -386,13 +386,16 @@ class RoboclawWrapper(Node):
         return val[1]
 
     def read_encoder_current(self, address, channel):
-        """Wrapper around self.rc.ReadCurrents to simplify code"""
-        if channel == "M1":
-            return self.rc.ReadCurrents(address)[0]
-        elif channel == "M2":
-            return self.rc.ReadCurrents(address)[1]
-        else:
+        """Motor current [A]. ReadCurrents returns (ok, M1, M2), with currents in units of 10 mA.
+
+        NaN means the reading failed. It must not hold up the encoder data, which odometry needs.
+        """
+        if channel not in ("M1", "M2"):
             raise AttributeError("Received unknown channel '{}'. Expected M1 or M2".format(channel))
+        val = self.rc.ReadCurrents(address)
+        if not val[0]:
+            return float("nan")
+        return val[1 if channel == "M1" else 2] / 100.0
 
     def tick2position(self, tick, enc_min, enc_max, ticks_per_rev, gear_ratio):
         """
@@ -406,7 +409,8 @@ class RoboclawWrapper(Node):
         """
         ticks_per_rad = ticks_per_rev / (2 * math.pi)
         if enc_min is None or enc_max is None:
-            return tick / ticks_per_rad
+            # ticks are counted before the gearbox, so divide by the gear ratio to get wheel angle
+            return tick / ticks_per_rad / gear_ratio
         mid = enc_min + (enc_max - enc_min) / 2
 
         return (tick - mid) / ticks_per_rad * gear_ratio
