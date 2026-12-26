@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "JPL_Robotics")(type "KiCad")(uri "${KIPRJMOD}/../../jpl_reference/control_board/jpl_robotics.pretty")(options "")(descr "JPL's footprints. Don't edit: copy to your own library first"))
+)

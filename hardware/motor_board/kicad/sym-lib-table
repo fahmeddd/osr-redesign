@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "JPL_Robotics_Lib")(type "Legacy")(uri "${KIPRJMOD}/../../jpl_reference/control_board/JPL_Robotics_Lib.lib")(options "")(descr "JPL's symbols"))
+)

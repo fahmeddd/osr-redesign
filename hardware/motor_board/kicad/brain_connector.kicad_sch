@@ -1,0 +1,23 @@
+(kicad_sch
+	(version 20260306)
+	(generator "eeschema")
+	(generator_version "10.0")
+	(uuid "4caf98be-bd06-4d77-b309-737f4ea0e563")
+	(paper "A4")
+	(title_block
+		(title "Brain board connector")
+		(comment 1 "Requirements: hardware/motor_board/README.md")
+	)
+	(lib_symbols)
+	(text "J21, 20 pins. The pin table in the README is fixed. Copy it exactly.\n\nAlso here: Pi USB-C power connector, PCA9685 socket, pull-ups on the stop lines,\nand STOP = low if any of E_STOP, E_STOP2 or E_STOP3 is low."
+		(exclude_from_sim no)
+		(at 20 85 0)
+		(effects
+			(font
+				(size 2 2)
+			)
+			(justify left bottom)
+		)
+		(uuid "10eda5bf-05b2-41ca-8d14-daeb710e28b7")
+	)
+)

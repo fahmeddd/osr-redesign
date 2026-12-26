@@ -2,7 +2,7 @@
 
 JPL's control board is really two boards. The **brain board** holds the Raspberry Pi connection, status lights and emergency-stop inputs, and stays stock. The **motor board** takes the battery and makes the supply voltages. This folder is for my redesign of the motor board.
 
-Nothing is drawn yet. This is the design sheet to draw from. The reasons behind each choice are in [DECISIONS.md](../../docs/DECISIONS.md). Net and pin data was read from JPL's layout file ([v2.0.3](../jpl_reference/control_board)), so confirm it against the schematic PDF as you draw.
+Nothing is drawn yet. This is the design sheet to draw from, and [`kicad/`](kicad) is the KiCad 10 project to draw in. [START_HERE.md](../../docs/START_HERE.md) walks through the first sheet. The reasons behind each choice are in [DECISIONS.md](../../docs/DECISIONS.md). Net and pin data was read from JPL's layout file ([v2.0.3](../jpl_reference/control_board)), so confirm it against the schematic PDF as you draw.
 
 **This board stays in the rover for good.** It is the power and Pi board. It carries RoboClaws in Phase 2. In Phase 3, two driver boards take their place.
 

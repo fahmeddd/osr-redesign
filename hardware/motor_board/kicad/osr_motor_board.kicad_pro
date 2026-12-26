@@ -1,0 +1,77 @@
+{
+  "board": {
+    "design_settings": {
+      "defaults": {},
+      "rules": {
+        "min_clearance": 0.15,
+        "min_track_width": 0.15,
+        "min_through_hole_diameter": 0.3,
+        "min_via_diameter": 0.5,
+        "min_copper_edge_clearance": 0.3
+      }
+    }
+  },
+  "meta": {
+    "filename": "osr_motor_board.kicad_pro",
+    "version": 1
+  },
+  "net_settings": {
+    "classes": [
+      {
+        "name": "Default",
+        "clearance": 0.2,
+        "track_width": 0.25,
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "wire_width": 6,
+        "bus_width": 12,
+        "line_style": 0,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "schematic_color": "rgba(0, 0, 0, 0.000)"
+      }
+    ],
+    "meta": {
+      "version": 3
+    },
+    "net_colors": null,
+    "netclass_assignments": null,
+    "netclass_patterns": []
+  },
+  "schematic": {
+    "meta": {
+      "version": 1
+    }
+  },
+  "sheets": [
+    [
+      "ac615bda-f433-4a19-8fc0-b89a46083588",
+      ""
+    ],
+    [
+      "869264ed-7c5a-4357-b507-e2abd5ee8527",
+      "Power path"
+    ],
+    [
+      "74fe855a-55d0-4319-8e34-39278fd1bae5",
+      "Regulators"
+    ],
+    [
+      "78c5de46-d471-4aa9-a330-09dc67e353cb",
+      "Brain board connector"
+    ],
+    [
+      "ef217617-b618-474f-a4a5-493986b4695d",
+      "RoboClaws"
+    ],
+    [
+      "f944a80e-cbf5-4c7b-8242-9382b1ae07a4",
+      "Driver boards"
+    ]
+  ],
+  "text_variables": {}
+}

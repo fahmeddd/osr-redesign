@@ -4,7 +4,9 @@ My build of the [JPL Open Source Rover](https://github.com/nasa-jpl/open-source-
 
 This is a fork of [nasa-jpl/osr-rover-code](https://github.com/nasa-jpl/osr-rover-code), with the control board design added alongside.
 
-**Status:** Phase 0. JPL's steering code drives a virtual rover, with no hardware needed. The first board is on the design sheet, not drawn yet.
+**Status:** Phase 0. JPL's steering code drives a virtual rover, with no hardware needed. The first board has a design sheet and an empty KiCad project, ready to draw.
+
+**New here, or picking this back up?** Go to [START_HERE.md](docs/START_HERE.md).
 
 ## Try it
 
@@ -29,10 +31,11 @@ The rover drives a 1.5 m square in a 3D viewer. The [playground guide](ROS/osr_p
 
 | Folder | What it is | From |
 |---|---|---|
+| [`docs/START_HERE.md`](docs/START_HERE.md) | First session for ROS and for the PCB | New |
 | [`docs/ROADMAP.md`](docs/ROADMAP.md) | The plan, phase by phase | New |
 | [`docs/DECISIONS.md`](docs/DECISIONS.md) | Why each choice was made, and what would change it | New |
 | [`ROS/osr_playground`](ROS/osr_playground) | Virtual control board, rover model and guide | New |
-| [`hardware/motor_board`](hardware/motor_board) | Design sheet for the redesigned motor board | New |
+| [`hardware/motor_board`](hardware/motor_board) | Design sheet and KiCad 10 project for the redesigned motor board | New |
 | [`hardware/jpl_reference`](hardware/jpl_reference) | JPL's stock board files, unmodified | JPL |
 | [`ROS`](ROS), everything else | Rover code: steering, drivers, Gazebo simulation | JPL |
 | [`setup`](setup) | Raspberry Pi setup, plus `playground.sh` for a laptop | JPL, plus new |

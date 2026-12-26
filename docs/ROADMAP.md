@@ -4,7 +4,7 @@ Build JPL's rover in four phases, redesigning the electronics and software to be
 
 The rule that ties it together: **software runs against the virtual board first, then real hardware takes its place.** Because the ROS topics stay the same, the steering code above them doesn't have to change.
 
-The reasons behind the choices here are in [DECISIONS.md](DECISIONS.md).
+For what to do first, see [START_HERE.md](START_HERE.md). The reasons behind the choices here are in [DECISIONS.md](DECISIONS.md).
 
 ## Phase 0: Drive it in software
 

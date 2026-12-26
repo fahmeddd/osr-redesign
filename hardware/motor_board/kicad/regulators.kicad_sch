@@ -1,0 +1,23 @@
+(kicad_sch
+	(version 20260306)
+	(generator "eeschema")
+	(generator_version "10.0")
+	(uuid "a0626180-f5e2-479d-b00d-1400260a6f06")
+	(paper "A4")
+	(title_block
+		(title "Regulators")
+		(comment 1 "Requirements: hardware/motor_board/README.md")
+	)
+	(lib_symbols)
+	(text "One 6 A buck design, drawn three times:\n- 5.1 V for the Pi, plus the 3.3 V regulator and encoder fuse\n- 5 V for the left servos\n- 5 V for the right servos\n\nEach needs an output solder jumper, a test point and its datasheet layout.\nFallback sockets: one for the Pi rail, one for both servo rails.\nEmpty 12 V socket: pins 9, 10 and 15 of J21 stay wired."
+		(exclude_from_sim no)
+		(at 20 85 0)
+		(effects
+			(font
+				(size 2 2)
+			)
+			(justify left bottom)
+		)
+		(uuid "8ec557a4-dfa3-41fb-964f-4f6db56af7a2")
+	)
+)

@@ -1,0 +1,23 @@
+(kicad_sch
+	(version 20260306)
+	(generator "eeschema")
+	(generator_version "10.0")
+	(uuid "83b68c1c-05c8-42be-af0a-b164a3018171")
+	(paper "A4")
+	(title_block
+		(title "Power path")
+		(comment 1 "Requirements: hardware/motor_board/README.md")
+	)
+	(lib_symbols)
+	(text "DRAW THIS SHEET FIRST.\n\nOrder, left to right:\n1. J1 battery connector (XT30 male)\n2. F1 fuse, 10 A, with D1 across it (cathode to the battery side)\n3. Q1 reverse-battery P-MOSFET: DRAIN to the battery side, SOURCE to the board side\n4. Q2 main switch P-MOSFET: SOURCE to the battery side, DRAIN to the board side, slow turn-on\n5. U1 INA260 current sensor, with R30 as a bypass\n6. Split into LOGIC and MOTOR. MOTOR goes through a removable link\n\nAlso: bulk capacitor and TVS on LOGIC, TVS on MOTOR, battery light after Q2,\nunpopulated cutoff parts that can pull Q2 off.\n\nGround: J1 pin 1 joins the ground plane directly. No J4 or J5."
+		(exclude_from_sim no)
+		(at 20 85 0)
+		(effects
+			(font
+				(size 2 2)
+			)
+			(justify left bottom)
+		)
+		(uuid "2f70b912-f492-4151-a2d9-5e8c4de5c49c")
+	)
+)

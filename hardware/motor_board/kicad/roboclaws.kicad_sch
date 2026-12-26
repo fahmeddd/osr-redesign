@@ -1,0 +1,23 @@
+(kicad_sch
+	(version 20260306)
+	(generator "eeschema")
+	(generator_version "10.0")
+	(uuid "b335b885-2403-46b8-8d45-88c60e69a84b")
+	(paper "A4")
+	(title_block
+		(title "RoboClaws")
+		(comment 1 "Requirements: hardware/motor_board/README.md")
+	)
+	(lib_symbols)
+	(text "Three RoboClaw sockets for Phase 2, supplied from MOTOR.\nOnly one gets fitted. Copy the pinout from JPL's schematic."
+		(exclude_from_sim no)
+		(at 20 85 0)
+		(effects
+			(font
+				(size 2 2)
+			)
+			(justify left bottom)
+		)
+		(uuid "36716fa8-001e-4f73-b6a0-71fef7c1af80")
+	)
+)

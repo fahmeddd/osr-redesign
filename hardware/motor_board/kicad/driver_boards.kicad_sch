@@ -1,0 +1,23 @@
+(kicad_sch
+	(version 20260306)
+	(generator "eeschema")
+	(generator_version "10.0")
+	(uuid "1a83af7c-8c2d-429f-8a87-6fbefa8bab3e")
+	(paper "A4")
+	(title_block
+		(title "Driver boards")
+		(comment 1 "Requirements: hardware/motor_board/README.md")
+	)
+	(lib_symbols)
+	(text "Two identical connector sets, for Phase 3.\n- XT30: MOTOR, GND\n- 6-pin locking: 5 V servo x2, GND x2, STOP, OE"
+		(exclude_from_sim no)
+		(at 20 85 0)
+		(effects
+			(font
+				(size 2 2)
+			)
+			(justify left bottom)
+		)
+		(uuid "71d4660d-05eb-45aa-a5e8-663edb08125a")
+	)
+)

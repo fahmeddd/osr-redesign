@@ -1,0 +1,258 @@
+(kicad_sch
+	(version 20260306)
+	(generator "eeschema")
+	(generator_version "10.0")
+	(uuid "ac615bda-f433-4a19-8fc0-b89a46083588")
+	(paper "A4")
+	(title_block
+		(title "OSR motor board")
+		(comment 1 "Requirements: hardware/motor_board/README.md")
+	)
+	(lib_symbols)
+	(text "OSR motor board, version 0: nothing drawn yet.\nOpen a sheet to start. Draw \"Power path\" first."
+		(exclude_from_sim no)
+		(at 25 30 0)
+		(effects
+			(font
+				(size 2.5 2.5)
+			)
+			(justify left bottom)
+		)
+		(uuid "279a71ec-f62a-421c-a964-04c6f906a670")
+	)
+	(sheet
+		(at 110 50)
+		(size 70 35)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "74fe855a-55d0-4319-8e34-39278fd1bae5")
+		(property "Sheetname" "Regulators"
+			(at 110 49.3 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 2 2)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "regulators.kicad_sch"
+			(at 110 85.6 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "osr_motor_board"
+				(path "/ac615bda-f433-4a19-8fc0-b89a46083588"
+					(page "3")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 195 50)
+		(size 70 35)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "78c5de46-d471-4aa9-a330-09dc67e353cb")
+		(property "Sheetname" "Brain board connector"
+			(at 195 49.3 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 2 2)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "brain_connector.kicad_sch"
+			(at 195 85.6 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "osr_motor_board"
+				(path "/ac615bda-f433-4a19-8fc0-b89a46083588"
+					(page "4")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 25 50)
+		(size 70 35)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "869264ed-7c5a-4357-b507-e2abd5ee8527")
+		(property "Sheetname" "Power path"
+			(at 25 49.3 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 2 2)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "power_path.kicad_sch"
+			(at 25 85.6 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "osr_motor_board"
+				(path "/ac615bda-f433-4a19-8fc0-b89a46083588"
+					(page "2")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 25 105)
+		(size 70 35)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "ef217617-b618-474f-a4a5-493986b4695d")
+		(property "Sheetname" "RoboClaws"
+			(at 25 104.3 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 2 2)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "roboclaws.kicad_sch"
+			(at 25 140.6 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "osr_motor_board"
+				(path "/ac615bda-f433-4a19-8fc0-b89a46083588"
+					(page "5")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 110 105)
+		(size 70 35)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "f944a80e-cbf5-4c7b-8242-9382b1ae07a4")
+		(property "Sheetname" "Driver boards"
+			(at 110 104.3 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 2 2)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "driver_boards.kicad_sch"
+			(at 110 140.6 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "osr_motor_board"
+				(path "/ac615bda-f433-4a19-8fc0-b89a46083588"
+					(page "6")
+				)
+			)
+		)
+	)
+	(sheet_instances
+		(path "/"
+			(page "1")
+		)
+	)
+)
