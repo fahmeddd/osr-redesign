@@ -2,7 +2,11 @@
 
 A real motor cannot jump to a new speed, and a real servo cannot jump to a new
 angle. Both move toward their target a little at a time. That is all this models.
+
+It also refuses bad commands, as the real firmware must: a target that is not a
+real number (NaN or infinity) means the sender is broken, so the wheels stop.
 """
+import math
 
 DRIVE = ['left_front', 'left_middle', 'left_back',
          'right_front', 'right_middle', 'right_back']
@@ -18,11 +22,13 @@ def step_toward(current, target, max_step):
 
 
 class BoardModel:
-    def __init__(self, max_accel=18.0, max_speed=23.35, servo_speed=3.49, timeout=2.0):
+    def __init__(self, max_accel=18.0, max_speed=23.35, servo_speed=3.49, timeout=2.0,
+                 max_steer=1.15):
         self.max_accel = max_accel      # [rad/s^2] how fast a wheel can change speed
         self.max_speed = max_speed      # [rad/s]   223 rpm, the motor's no-load speed
         self.servo_speed = servo_speed  # [rad/s]   200 deg/s, JPL's servo estimate
         self.timeout = timeout          # [s]       stop if commands go quiet this long
+        self.max_steer = max_steer      # [rad]     66 deg, the limit JPL's Gazebo model uses
         self.drive_target = dict.fromkeys(DRIVE, 0.0)
         self.drive_speed = dict.fromkeys(DRIVE, 0.0)
         self.wheel_angle = dict.fromkeys(DRIVE, 0.0)
@@ -33,11 +39,17 @@ class BoardModel:
 
     def command_drive(self, targets):
         self.quiet_time = 0.0
+        if not all(math.isfinite(targets[k]) for k in DRIVE):
+            self.drive_target = dict.fromkeys(DRIVE, 0.0)
+            return
         for k in DRIVE:
             self.drive_target[k] = max(-self.max_speed, min(self.max_speed, targets[k]))
 
     def command_corner(self, targets):
-        self.corner_target.update(targets)
+        if not all(math.isfinite(v) for v in targets.values()):
+            return  # keep the last good angles
+        for k, v in targets.items():
+            self.corner_target[k] = max(-self.max_steer, min(self.max_steer, v))
 
     def step(self, dt):
         """Advance the motors by dt seconds."""

@@ -1,6 +1,8 @@
 """Starts everything:  ros2 launch osr_playground playground.launch.py
 
-Options:  mission:=square | none     rviz:=true | false
+Options:  mission:=square | none     rviz:=true | false     board:=virtual | none
+
+Use board:=none when a real board node is running instead.
 """
 import os
 
@@ -23,11 +25,15 @@ def generate_launch_description():
     return LaunchDescription([
         DeclareLaunchArgument('mission', default_value='square'),
         DeclareLaunchArgument('rviz', default_value='true'),
+        DeclareLaunchArgument('board', default_value='virtual'),
         # JPL's own node, unmodified: turns "go forward and turn" into ten motor commands
         Node(package='osr_control', executable='rover', name='rover', output='screen',
              parameters=[osr_params, {'enable_odometry': True, 'publish_transform': True}]),
         # Our stand-in for the control board
-        Node(package='osr_playground', executable='virtual_board', output='screen'),
+        Node(package='osr_playground', executable='virtual_board', output='screen',
+             condition=IfCondition(EqualsSubstitution(LaunchConfiguration('board'), 'virtual'))),
+        # Turns the board's reports into joint angles
+        Node(package='osr_playground', executable='joint_relay'),
         # Works out where each part of the rover is, from the joint angles
         Node(package='robot_state_publisher', executable='robot_state_publisher',
              parameters=[{'robot_description': model}]),

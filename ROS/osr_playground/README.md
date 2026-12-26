@@ -41,9 +41,10 @@ drive_square ──/cmd_vel──► rover (JPL) ──/cmd_drive, /cmd_corner�
 | `drive_square` | Decides where to go: "forward at 0.4 m/s" |
 | `rover` (JPL's) | Turns that into 6 wheel speeds and 4 steering angles |
 | `virtual_board` | Moves pretend motors and reports what they did |
+| `joint_relay` | Turns the board's reports into joint angles, fixing JPL's sign conventions |
 | `robot_state_publisher` | Works out where each part is, so RViz can draw it |
 
-**Your redesigned PCB takes the place of `virtual_board`.** Those four topics are the whole contract your board has to meet:
+**Your redesigned PCB takes the place of `virtual_board`.** Start your own node, then launch with `board:=none`. These four topics are what it has to speak:
 
 | Topic | Direction | Contents |
 |---|---|---|
@@ -53,6 +54,8 @@ drive_square ──/cmd_vel──► rover (JPL) ──/cmd_drive, /cmd_corner�
 | `/corner_state` | out of the board | 4 steering angles |
 
 On the real rover, JPL splits this job between two nodes: `roboclaw_wrapper` for the drive motors and `servo_control` for steering.
+
+Three details matter. Angles and speeds are for the **wheel**, after the gearbox. Always publish all six drive names and all four corner names, because JPL's `rover` node waits for all ten before it publishes `/odom`. And if the board can't read its encoders, it should stop the motors, not keep driving.
 
 Two sign rules will catch you out. The right-hand motors are mounted mirrored, so "forward" is a **negative** speed for them. And JPL measures steering angles with the z axis pointing **down**, so a left turn is a negative angle on the front wheels.
 
@@ -105,6 +108,8 @@ Then, in the second window (`i` forward, `u` and `o` turn, `k` stop):
 ros2 run teleop_twist_keyboard teleop_twist_keyboard --ros-args -r cmd_vel:=cmd_vel_intuitive
 ```
 
+If the rover stops getting position updates, or stops getting closer to its target, `drive_square` stops it and says why. You can see this happen: run `ros2 node list`, then kill the virtual board with `pkill -f virtual_board` while the rover is moving.
+
 The rover keeps going for 2 seconds after your last key press, then stops. That is the board's safety timeout. If the computer crashes, the rover must not drive on forever, so your PCB needs one too.
 
 ## 5. Exercises, in order
@@ -127,7 +132,7 @@ The fix belongs in `calculate_corner_positions` and `calculate_drive_velocities`
 cd ~/osr_ws/src/osr-rover-code/ROS/osr_playground && python3 -m pytest test
 ```
 
-It reports `1 xfailed` now, meaning "known not to work yet". When your fix is right it says `1 xpassed`. Hint: JPL's turn-on-the-spot function already uses $d_2$ correctly. One of JPL's own tests, `test_corner_positions_use_closest_and_farthest`, checks for the old angles, so it will fail until you update it too.
+The test checks left and right turns, forward and in reverse. It reports `1 xfailed` now, meaning "known not to work yet". When your fix is right it says `1 xpassed`. Hint: JPL's turn-on-the-spot function already uses $d_2$ correctly. One of JPL's own tests, `test_corner_positions_use_closest_and_farthest`, checks for the old angles, so it will fail until you update it too.
 
 **4. Write your own node.** Subscribe to `/drive_state` and publish the total distance driven. It's about 25 lines, and `drive_square.py` shows the pattern.
 
