@@ -17,6 +17,7 @@ For what to do first, see [START_HERE.md](START_HERE.md). The reasons behind the
 - [ ] Get the playground running on my own laptop
 - [ ] Fix the back-wheel steering (exercise 3 in the playground guide)
 - [ ] Drive the same code in JPL's [Gazebo simulation](../ROS/osr_gazebo), which adds real physics
+- [ ] Drive to a chosen point, then plan a route around obstacles ([sessions 3, 9 and 10](START_HERE.md#where-this-goes-next-a-rover-that-finds-its-own-way))
 - [ ] Offer the fixes back to JPL
 
 ## Phase 1: Control board and Pi
@@ -105,4 +106,6 @@ Voltages are for a 4-cell LiPo and are starting points to tune.
 ## After that
 
 - Mapping and self-driving, with wheel odometry plus an IMU and a depth camera or lidar
+  - Learn the ideas first from the mapping and SLAM chapters of [PythonRobotics](https://atsushisakai.github.io/PythonRobotics/index.html)
+  - Run them on the rover with [Nav2](https://docs.nav2.org/), ROS 2's navigation package, instead of maintaining my own planner
 - Following a person with the camera

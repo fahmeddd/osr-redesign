@@ -93,18 +93,70 @@ cd ~/osr_ws/src/osr-rover-code/ROS/osr_playground && python3 -m pytest test
 
 Commit it. This is your first real improvement to JPL's rover.
 
-## Where this goes next: a rover that knows when it slips
+## Where this goes next: a rover that finds its own way
 
-| Session | Build | Learn |
-|---|---|---|
-| 2 | A node that adds up distance driven from `/drive_state` | Writing a node from scratch |
-| 3 | Slip in the virtual board, and a `/true_pose` topic | Simulating a flaw on purpose |
-| 4 | A six-wheel position estimator | Least squares |
-| 5 | Naming the slipping wheel, and ignoring it | Spotting bad data |
-| 6 | Adding a motion sensor (IMU) | Kalman filters |
-| 7 | The same code in Gazebo, on rough ground | Testing against real physics |
+| Session | Build | Learn | Study first |
+|---|---|---|---|
+| 2 | A node that adds up distance driven from `/drive_state` | Writing a node from scratch | |
+| 3 | A node that drives to a point you choose | Steering by feedback | [Move to pose][mtp] |
+| 4 | Slip in the virtual board, and a `/true_pose` topic | Simulating a flaw on purpose | |
+| 5 | A six-wheel position estimator | Least squares | |
+| 6 | Naming the slipping wheel, and ignoring it | Spotting bad data | |
+| 7 | Adding a motion sensor (IMU) | Kalman filters | [Extended Kalman filter][ekf], then [GPS and IMU fusion][imu] |
+| 8 | The same code in Gazebo, on rough ground | Testing against real physics | |
+| 9 | A route around obstacles on a map you draw | Searching a grid | [A*][astar] |
+| 10 | Dodging obstacles while driving that route | Choosing a safe speed and turn | [Dynamic window approach][dwa] |
 
-The idea behind sessions 4 and 5: a rover on flat ground has three unknowns, its forward speed, sideways speed and turn rate. Six wheels give twelve clues, because each one reports how fast it rolls and which way it points. When the clues disagree, something is slipping.
+The idea behind sessions 5 and 6: a rover on flat ground has three unknowns, its forward speed, sideways speed and turn rate. Six wheels give twelve clues, because each one reports how fast it rolls and which way it points. When the clues disagree, something is slipping.
+
+### Using PythonRobotics
+
+The "Study first" links go to [PythonRobotics](https://github.com/AtsushiSakai/PythonRobotics), a set of small simulations with a free [textbook](https://atsushisakai.github.io/PythonRobotics/index.html). They are for understanding an idea. They don't use ROS, so you write the rover's version yourself.
+
+Set it up once, in Ubuntu. It gets its own Python environment, so it can't disturb ROS:
+
+```bash
+sudo apt install -y python3-venv python3-tk
+git clone --depth 1 https://github.com/AtsushiSakai/PythonRobotics.git ~/PythonRobotics
+cd ~/PythonRobotics
+python3 -m venv .venv
+.venv/bin/pip install -r requirements/requirements.txt
+```
+
+Then run any example, such as the one for session 3:
+
+```bash
+.venv/bin/python PathTracking/move_to_pose/move_to_pose.py
+```
+
+Its README asks for Python 3.13, but the five examples linked above also ran on 3.12, the version in Ubuntu 24.04.
+
+For each one: run it, change one number and predict what will happen, then close it and write your own. If you copy any code, keep its copyright and MIT license notice.
+
+### Session 3: drive to a point
+
+Subscribe to `/odom`, publish `/cmd_vel`, and start from `drive_square.py`. Keep its two safety stops. Three things differ from the example:
+
+- **Speed.** The example allows 15 m/s. Cap yours at 0.4 m/s and retune the three gains.
+- **Turning.** The example can turn as sharply as it likes. While driving, the rover can't turn tighter than a 0.45 m radius.
+- **Stopping.** The example runs until it is 1 mm away. Pick a distance the rover can really hit.
+
+**Finish line**
+
+- [ ] From the start, the rover stops within 5 cm of (2, 1), facing roughly forward
+- [ ] Ask for (0, 1), directly to its left and still facing forward. If it misses, explain why, then fix it
+
+### Skip for now
+
+- **The car-style path trackers** (pure pursuit, Stanley, rear-wheel feedback, LQR, MPC). They assume only the front wheels steer, and this rover steers at all four corners.
+- **Mapping and SLAM**, until the rover has a lidar or depth camera. See [the roadmap](ROADMAP.md#after-that).
+- **Arms, drones and walking robots.**
+
+[mtp]: https://github.com/AtsushiSakai/PythonRobotics/tree/master/PathTracking/move_to_pose
+[ekf]: https://github.com/AtsushiSakai/PythonRobotics/tree/master/Localization/extended_kalman_filter
+[imu]: https://github.com/AtsushiSakai/PythonRobotics/tree/master/Localization/gps_imu_fusion
+[astar]: https://github.com/AtsushiSakai/PythonRobotics/tree/master/PathPlanning/AStar
+[dwa]: https://github.com/AtsushiSakai/PythonRobotics/tree/master/PathPlanning/DynamicWindowApproach
 
 ---
 
