@@ -4,6 +4,8 @@ Read [how the lessons work](../START_HERE.md#how-the-lessons-work) first. Write 
 
 Don't order anything until every box under "Before ordering" in the design sheet is ticked.
 
+**Battery safety.** A LiPo can push hundreds of amps into a short circuit and start a fire. Power the board only from a current-limited bench supply until every "Pass mark" in the design sheet is ticked. After that, unplug the battery before you work on the rover, charge or store it. The main switch is electronic, and a failed one usually stays **on**.
+
 ## Set up once
 
 1. Clone the repo on Windows with GitHub Desktop, or `git clone https://github.com/fahmeddd/osr-redesign.git`.
@@ -25,11 +27,13 @@ These are the main parts, in no particular order:
 | Part | KiCad symbol | What it is |
 |---|---|---|
 | U1 | `JPL_Robotics_Lib:INA260` | Voltage and current sensor |
-| Q1 | `Device:Q_PMOS` | Blocks a battery connected backwards |
+| Q1 | `Transistor_FET:Q_PMOS_GDS` | Blocks a battery connected backwards |
 | F1 | `Device:Fuse` | 10 A |
 | J1 | `Connector:Conn_01x02_Pin` | Battery in. Pin 1 is negative, as on JPL's board |
-| Q2 | `Device:Q_PMOS` | The main switch |
+| Q2 | `Transistor_FET:Q_PMOS_GDS` | The main switch |
 | D1 | `Device:D_Schottky` | Sits across F1 |
+
+`GDS` means pin 1 is the gate, 2 the drain and 3 the source. That is usual for a TO-252 package. Once you've chosen the real part, check its datasheet and pick the symbol that matches. Don't use the plain `Device:Q_PMOS`: its pins are named D, G and S, so they won't connect to numbered pads.
 
 ### Predict: the order
 
@@ -46,8 +50,8 @@ J1 ─► F1 ─► Q1 ─► Q2 ─► U1 ─┬─► LOGIC
      D1 across F1           └─► link ─► MOTOR
 ```
 
-- **Fuse first,** nearest the battery, because it protects only what comes after it.
-- **D1** has its cathode on the battery side. It lets braking current get home if the fuse has blown.
+- **Fuse first,** nearest the battery, because it protects only what comes after it. The battery lead comes before it, so keep that lead short and well insulated.
+- **D1** has its cathode on the battery side. It lets braking current get home if the fuse has blown. Backwards, it would feed the board around a blown fuse, and everything would seem to work.
 - **The link** lets you test the electronics with no motor power, and lets an emergency stop cut the motors while the Pi stays on.
 
 </details>
@@ -105,7 +109,7 @@ Use a full 4-cell battery at 16.8 V, and 2000 µF in total on the board.
 <details>
 <summary>Hint 3: which formulas</summary>
 
-Heat in a resistance: $P = I^2R$. Current into a capacitor: $I = C\,\Delta V/\Delta t$. Energy in a full capacitor: $E = \tfrac{1}{2}CV^2$, and about the same amount is lost in whatever filled it.
+Heat in a resistance: $P = I^2R$. Current into a capacitor: $I = C\,\Delta V/\Delta t$. Energy in a full capacitor: $E = \tfrac{1}{2}CV^2$, and about the same amount is lost in whatever filled it. For the gate, remember that the battery lead is also a coil. What does a coil do when it suddenly meets an empty capacitor?
 
 </details>
 
@@ -121,9 +125,34 @@ Heat in a resistance: $P = I^2R$. Current into a capacitor: $I = C\,\Delta V/\De
 
 ### Build
 
-1. Draw the **Power path** sheet from your own sketch.
+1. Draw the **Power path** sheet from your own sketch. Use **global labels** (Place → Global Labels) for every net that leaves the sheet, such as LOGIC and MOTOR, and power symbols for ground and the supply rails. An ordinary label works only inside its own sheet, and the electrical check won't warn you.
 2. Add the smaller parts, saying what each one is for as you place it: each MOSFET's gate resistor and zener, Q2's turn-on capacitor, the bulk capacitor, the TVS diodes, a battery light and a test point on every net. Where should the battery light go, so that it can't drain a parked rover?
-3. Choose Q1 and Q2 in JLCPCB's parts library. From your four numbers, write down the ratings you need **before** you search. Then find the "safe operating area" graph in the datasheet, and mark your answer to number 4 on it.
+
+   **Safety rule: connect no capacitor, TVS diode or other load from ground to any net before Q1.** Work out why: reverse the battery, and trace the current through a TVS placed there and then through D1. Does the fuse help? **Second rule: bulk capacitors go after Q2.** What would happen at the plug if they didn't?
+3. Design Q2's gate circuit. Your capacitor makes it turn on slowly. Does it also turn **off** slowly, and what happens to Q2 if it does that while the rover is drawing 10 A? Does anything switch Q2 on by itself when the battery is plugged in?
+4. Choose Q1 and Q2 in JLCPCB's parts library. From your four numbers, write down the ratings you need **before** you search. Then find the "safe operating area" graph in the datasheet. It uses volts, amps and time, not joules, so mark the worst moment: the full battery voltage across Q2 with your answer to number 3 flowing. Compare it with the curve for a pulse at least as long as your turn-on.
+
+<details>
+<summary>Check your placement</summary>
+
+- **Before Q1: nothing to ground.** With a reversed battery, D1 carries current around the fuse. A one-way TVS or an electrolytic capacitor there would short the battery with no fuse in the way.
+- **Between Q1 and Q2: no bulk capacitor.** It would charge through the plug with a large spark, even with the switch off. A TVS is allowed here. With 40 V MOSFETs it is an extra, not a must.
+- **After Q2:** the bulk capacitors, the battery light, and a TVS each on LOGIC and MOTOR. Put MOTOR's TVS on the rover side of the link, so it still works when the link is open.
+
+</details>
+
+<details>
+<summary>Check Q2's gate circuit</summary>
+
+- **Gate to drain, about 100 nF:** makes the output rise in a steady line.
+- **Gate to source, about 1 µF, 220 kΩ and the 12 V zener:** the capacitor has to be about ten times the first one. Otherwise, plugging in the battery pulls the gate down and turns Q2 on by itself.
+- **A changeover switch (SPDT), not a simple on/off one.** "On" joins the gate to ground through 100 kΩ. "Off" joins the gate to the source through 100 Ω.
+
+With only the 220 kΩ to turn it off, Q2 takes most of a second to turn off. In a simulation at 5 A, that put about 7 J into it, 25 times the heat of turning on. With the 100 Ω, it was under a thousandth of a joule at 10 A.
+
+These are starting values, simulated with a generic MOSFET. They turn on in about 12 ms with a 2.7 A peak. Redo number 3 for your part, and use capacitors rated for 50 V. For Q1, use a gate resistor of about 47 kΩ.
+
+</details>
 
 <details>
 <summary>Check your shopping list</summary>
@@ -142,7 +171,7 @@ If the graph doesn't allow your turn-on with room to spare, use less capacitance
 - [ ] Trace the current with your finger from J1 to LOGIC and back to J1 through ground, without lifting it
 - [ ] Trace a **reversed** battery and find the part that stops it
 - [ ] With Q2 off, nothing after it is powered, and only tiny gate-resistor currents flow (well under 1 mA)
-- [ ] The electrical check (Inspect → Electrical Rules Checker) has no errors you can't explain
+- [ ] The electrical check (Inspect → Electrical Rules Checker) has no errors you can't explain. "Input Power pin not driven" on a net that really is powered needs one `PWR_FLAG` symbol, placed only after you've traced the supply yourself
 - [ ] Now open the design sheet's "Power path" section and explain every difference from yours
 - [ ] Commit, push, and get the sheet reviewed before starting the next one
 
@@ -151,19 +180,28 @@ If the graph doesn't allow your turn-on with room to spare, use less capacitance
 1. JPL's stock board has a resistor across its main switch. It charges the capacitors gently. What is the hidden cost?
 2. Q2 is off and a wheel is being pushed by hand. Can its energy reach the battery? Should it?
 3. A friend swaps drain and source on Q2. The board seems to work perfectly. When do they find out?
+4. You switch off, pull the battery out, and at once plug it in backwards. Why might Q1 not protect you?
 
 <details>
 <summary>Check your explanations</summary>
 
 1. The resistor never stops conducting, so "off" isn't off. With the battery light, the stock board draws an estimated 28 mA, which empties a 5 Ah battery in about a week.
 2. Yes, through Q2's own diode, which points that way. Otherwise the voltage on the board could climb until something breaks.
-3. When they switch it off and it stays on.
+3. When they switch it off and it stays on. Or sooner, if they notice the board come alive as soon as the battery is plugged in.
+4. The board's capacitors are still charged, so they hold Q1 on. Always switch off and wait for the battery light to go out before you connect a battery.
 
 </details>
 
 ### Re-check, two days later
 
 On a blank page: draw Q1 and Q2 with pins labeled, and explain both diodes. Then, for a 3-cell battery at 12.6 V, 1000 µF and a 10 ms turn-on, find the inrush current and the energy.
+
+<details>
+<summary>Check your numbers</summary>
+
+1.26 A and 0.079 J.
+
+</details>
 
 ---
 
@@ -175,7 +213,7 @@ Two driver boards take the RoboClaws' place later. The motor board stays in the 
 
 ### Predict
 
-1. Each driver board has one Pico, three motor driver chips, connectors for three motors with encoders, and the power input. It must fit in about 95 × 85 mm. Before measuring, guess: easy, tight or impossible?
+1. Each driver board has one Pico 2, three TI DRV8262 motor driver chips, connectors for three motors with encoders, two servo outputs, an XT30 power input, and a 6-pin plug for servo power and the stop signal. It must fit in about 95 × 85 mm. Before measuring, guess: easy, tight or impossible?
 2. Which takes more room, the chips or the connectors?
 3. Besides the parts, what needs space that a drawing easily forgets?
 4. Which faces do the plugs need to come in from? One board sits on top of the motor board and one underneath.
@@ -187,11 +225,28 @@ Picture your fingers unplugging a motor. Then picture the wires bending, the scr
 
 </details>
 
+<details>
+<summary>Check your answers</summary>
+
+1. Tight but possible. In a trial layout on 90 × 75 mm, the main parts alone covered about half the board, before small parts, wiring and heat.
+2. The connectors. They also compete for the edges.
+3. Plugs, fingers, bent wires, screw heads, the Pico's USB cable, and copper to carry heat away.
+4. From the sides. Underneath, there is no height for upright plugs.
+
+</details>
+
 ### Build
 
 1. Cut a paper rectangle and lay out real parts, or printed footprints at full size.
-2. Draw the outline in KiCad: holes, connectors and the Pico's USB port. Aim for 90 × 75 mm or less, to leave a margin.
-3. Write the height of the tallest part on each side. Compare with the space: the motor board has 30 mm underneath, and the brain board sits on 10 mm standoffs on top.
+2. Draw the outline in a **new** KiCad project, in `hardware/driver_board/kicad`: holes, connectors and the Pico's USB port. Aim for 90 × 75 mm or less, to leave a margin.
+3. Add up the stack under the motor board: standoff, 1.6 mm driver board, and the tallest part **with its plug in and the wire bent**. It has to stay under 30 mm. JPL hangs its RoboClaws on 15 mm standoffs. What does that leave? On top, the brain board doesn't cover this area, so measure up to the rover's lid in JPL's CAD.
+
+<details>
+<summary>Check your stack</summary>
+
+$30 - 15 - 1.6 = 13.4$ mm, or 18.4 mm on 10 mm standoffs. JPL's upright motor connector is already about 13 mm tall with no plug in it.
+
+</details>
 
 ### Finish line
 
@@ -236,23 +291,24 @@ J21 joins your board to JPL's brain board, which you aren't changing. Here you g
 <details>
 <summary>Check your answers</summary>
 
-1. The one that physically touches it, which isn't always the one your footprint numbers suggest. Mirroring a connector is the classic mistake, and every pin is then wrong.
+1. The one that physically touches it, which isn't always the one your footprint numbers suggest. Mirroring a connector is the classic mistake. Swap J21's two rows and every supply still looks right, but the signals are crossed. Flip it end to end and 5 V lands on the stop lines.
 2. More current with less heating, and one bad contact doesn't cut the supply.
 3. Yes. The socket stays, so you can add a 12 V module later without a new board.
-4. Pull-up resistors. Check whether the brain board already has them before you add more.
+4. Pull-up resistors. Neither of JPL's boards has them for I2C, because the Pi has its own on these two pins. So don't add more.
 
 </details>
 
 ### Build
 
-1. Draw the **Brain board connector** sheet using the pin table in the [design sheet](../../hardware/motor_board/README.md#connector-to-the-brain-board). Read only that section for now.
+1. Draw the **Brain board connector** sheet using the pin table in the [design sheet](../../hardware/motor_board/README.md#connector-to-the-brain-board). Read only that section for now. Name the symbol exactly `J21`, so that it matches the one already on the board in session 6.
 2. Check every pin twice, in two different ways: once against JPL's schematic PDF, and once in JPL's layout by clicking on the pads.
-3. Add the Pi power connector, the servo board socket and pull-ups on the three stop lines.
+3. Add the Pi power connector (a locking 2-pin plug with the 5 V Pi rail and ground, for a short USB-C lead), the servo board socket, and a 4.7 kΩ pull-up to 3.3 V on each of the three stop lines. JPL's schematic shows pull-ups (R2–R4) **or** pull-downs (R12–R14). Fit only the pull-ups. Ignore the sheet note's line about STOP until session 5.
 
 ### Finish line
 
 - [ ] All 20 pins match in both checks, written out as a list you ticked by hand
 - [ ] Every net name says which way the signal goes, or a note does (who sends TXD?)
+- [ ] Click each shared net with the net highlighter, and see it light up on every sheet that uses it
 - [ ] The electrical check is clean
 
 ### Explain
@@ -272,7 +328,7 @@ J21 joins your board to JPL's brain board, which you aren't changing. Here you g
 
 ### Re-check
 
-Explain from memory why the gate of Q1 can simply go to ground, but the gate of Q2 can't. Then: what would a mirrored J21 do to the Pi?
+Explain from memory why the gate of Q1 can simply go to ground, but the gate of Q2 can't. Then: what would happen if J21's two rows were swapped? And if it were flipped end to end?
 
 ---
 
@@ -348,6 +404,13 @@ What did you decide the battery can spike to when it is plugged in? Would you tr
 
 Derive the on-time for 3.3 V from 12 V. Then, from session 1: what is Q2's turn-on capacitor for, and what goes wrong if you leave it out?
 
+<details>
+<summary>Check your number</summary>
+
+$3.3/12 = 0.275$, so it is on 27.5% of the time.
+
+</details>
+
 ---
 
 ## Session 5: RoboClaws and driver boards
@@ -381,22 +444,35 @@ The pull-up is on the motor board, so it leaves with the cable. What could you p
 <summary>Check your answers</summary>
 
 1. When the software has gone wrong, which is exactly when the message won't be sent.
-2. At the driver chips' own enable pins. Not at the Pico, which may have crashed.
-3. Three diodes, with each cathode on a stop line and the anodes joined at STOP, plus the pull-up. A logic gate also works. With diodes, "low" is a few tenths of a volt above zero, so check that the driver chip still reads it as low.
-4. Stop. A weak pull-down on the driver board holds STOP low when nothing is connected. With a 10 kΩ pull-up to 3.3 V and a 100 kΩ pull-down, the normal level is $3.3 \times 100/110 = 3.0$ V. Check that against the driver chip's "high" level.
+2. At the driver chips' own shut-off pins. On the DRV8262 that is **nSLEEP**. Not at the Pico, which may have crashed. If the Pico also uses nSLEEP, it may only pull it low, never drive it high.
+3. Three diodes, with each cathode on a stop line and the anodes joined at STOP, plus the pull-up. A logic gate also works. Use **Schottky** diodes, such as the BAT54. With diodes, "low" is the diode's own voltage, and the DRV8262 needs 0.6 V or less. A Schottky gives about 0.3 V. An ordinary 1N4148 sits close to that limit, and goes over it in the cold.
+4. Stop. A weak pull-down on the driver board holds STOP low when nothing is connected. With a 4.7 kΩ pull-up to 3.3 V and one 100 kΩ pull-down, the normal level is $3.3 \times 100/104.7 = 3.15$ V. Now count everything on the line: two boards, and six chips that each draw about as much as another 100 kΩ. That makes 12.5 kΩ to ground, so the level is $3.3 \times 12.5/17.2 = 2.4$ V. The chip needs at least 1.5 V. With a 10 kΩ pull-up it would be only 1.8 V.
 
 </details>
 
 ### Build
 
-1. Draw the **RoboClaws** sheet. Copy the pinout from JPL's schematic, and check it in two ways, as in session 3.
-2. Draw the **Driver boards** sheet: two identical connector sets, each with an XT30 and a 6-pin locking plug. Choose the order of the six pins yourself. Which two would you never put next to each other?
-3. Make a table with one row per failure: Pi crashed, Pico crashed, cable out, STOP wire broken, battery low. Write what the wheels do in each.
+1. Go back to the **Brain board connector** sheet, and add the circuit that combines the three stop lines into STOP.
+2. Draw the **RoboClaws** sheet. Copy the pinout from JPL's schematic, and check it in two ways, as in session 3.
+3. Draw the **Driver boards** sheet: two identical connector sets, each with an XT30 and a 6-pin locking plug. The six pins are 5 V servo twice, ground twice, STOP and OE (servo enable). Choose their order yourself. Which two would you never put next to each other? **Safety rule: a motor plug must not fit this socket, and the XT30s that supply the drivers are female.** What could go wrong otherwise?
+4. Make a table with one row per failure: Pi crashed, Pico crashed, cable out, STOP wire broken, emergency-stop button's wire broken, brain board unplugged, battery low. Add one more: STOP pressed, then released. Write what the wheels do in each.
+
+<details>
+<summary>Check your connector and the last row</summary>
+
+- **Never side by side:** 5 V and STOP. A stray strand of wire between them would hold STOP high, so the stop would do nothing.
+- **If plugs can be swapped:** a motor cable in this socket puts servo power or motor voltage on STOP. A battery plugged into a driver output gets past the fuse, Q1 and Q2.
+- **STOP released:** nSLEEP goes high, and about 1 ms later a Pico that is still sending a speed drives the wheels again. So the Pico has to read STOP too, and wait for a fresh command.
+- **While STOP is low,** the wheels coast. They don't brake, so the rover may roll on a slope.
+
+</details>
 
 ### Finish line
 
 - [ ] STOP reaches the driver connector without passing through anything that runs software
 - [ ] Every row in your failure table ends with the wheels stopped, or a written reason why not
+- [ ] STOP and the supply nets light up on every sheet that uses them, with the net highlighter
+- [ ] Now open the design sheet's "Connector to each driver board" section and explain every difference from yours
 - [ ] The electrical check is clean for the whole project
 
 ### Explain
@@ -404,6 +480,7 @@ The pull-up is on the motor board, so it leaves with the cable. What could you p
 1. "Fail-safe" and "reliable" are different things. What is the difference?
 2. If you removed the RoboClaws and did nothing else, what would JPL's three stop lines do?
 3. Motor power and the 5 V servo supply share a ground. Why does the driver connector still need its own ground pins next to the signals?
+4. JPL's stop buttons pull a line **low** when pressed. What does a broken button wire do?
 
 <details>
 <summary>Check your explanations</summary>
@@ -411,6 +488,7 @@ The pull-up is on the motor board, so it leaves with the cable. What could you p
 1. Reliable means it rarely fails. Fail-safe means that when it does, it ends up in the harmless state.
 2. Nothing. On the stock board they end at the RoboClaws, so the emergency stop would be gone without any warning.
 3. Current returns along the path of its own signal when it can. Without a ground nearby, it takes a long way round, and motor current shifts what "zero volts" means for the signals.
+4. Nothing, and nobody notices. That half isn't fail-safe, so **test the button before every drive.** The Phase 4 button opens the motor power line instead, so a broken wire there stops the rover.
 
 </details>
 
@@ -452,10 +530,11 @@ Find the path that carries current while the switch is on but not while it is of
 
 ### Build
 
-1. Place everything before you route anything. Ask for a review of the placement alone.
-2. Use filled areas for everything in the power path. For 10 A, plan on about 5 mm of width per layer, for 1 oz copper on an outer layer with a 20 °C rise. Confirm it with KiCad's calculator, for your copper and temperature.
-3. Copy the regulator layout from its datasheet. If you have to change something, write down why.
-4. Print it at full size, and lay the real parts on top.
+1. Give every symbol a footprint. J21 uses `JPL_Robotics:PPTC102LFBN-RC`. Then open Tools → Update PCB from Schematic. **The first time only,** tick "Re-link footprints to schematic symbols based on their reference designators", and leave "Delete footprints with no symbols" unticked. Check that there is still only one J21, in JPL's position, before you go on.
+2. Place everything before you route anything. Ask for a review of the placement alone.
+3. Use filled areas for everything in the power path. By default, KiCad joins them to pads with thin spokes, which can be the narrowest copper in the path. Use solid connections for the 10 A pads. They take more heat to solder by hand. For 10 A, plan on about 5 mm of width per layer, for 1 oz copper on an outer layer with a 20 °C rise. Confirm it with KiCad's calculator, for your copper and temperature.
+4. Copy the regulator layout from its datasheet. If you have to change something, write down why.
+5. Print it at full size, and lay the real parts on top.
 
 ### Finish line
 

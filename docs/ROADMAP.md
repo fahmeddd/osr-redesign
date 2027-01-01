@@ -40,7 +40,7 @@ For what to do first, see [START_HERE.md](START_HERE.md). The reasons behind the
 
 **Hardware**
 - [ ] A driver board that fits the RoboClaw space (95 × 85 mm): a Pico 2, three DRV8262 channels and two servo outputs. Build one channel
-- [ ] Current limit in hardware, set to 6 A. The STOP line wired straight to the driver enables
+- [ ] Current limit in hardware, set to 6 A. The STOP line wired straight to the drivers' nSLEEP pins
 - [ ] Pico powered from the board, so unplugging USB doesn't switch it off
 - [ ] Encoders on 3.3 V, with footprints for pull-up resistors
 - [ ] Filled copper for motor current, not JPL's 1.2 mm traces
@@ -57,6 +57,7 @@ For what to do first, see [START_HERE.md](START_HERE.md). The reasons behind the
 - [ ] 10 minutes at a steady 3 A inside the driver's rated temperature
 - [ ] Braking starts within 0.5 s when the ROS node is killed, when USB is pulled, and when the firmware is halted
 - [ ] The STOP line stops the wheel with the firmware halted
+- [ ] Releasing STOP doesn't restart the wheel until a fresh command arrives
 - [ ] About $10–15 in parts per channel
 
 If a channel fails, fall back to RoboClaws. The Phase 1 board keeps their sockets.
@@ -87,7 +88,11 @@ If a channel fails, fall back to RoboClaws. The Phase 1 board keeps their socket
 
 **Hardware**
 - [ ] Fit the cutoff parts on the Phase 1 board: disconnect at 12.8 V after 1–2 s, and stay off until power is cycled
-- [ ] Emergency-stop button in the motor power line. The Pi stays on
+- [ ] Emergency-stop button in the motor power line, rated for the full **DC** current. The Pi stays on. Give this line its own soft start, or release the button only with the main switch off
+- [ ] A second fuse in the battery lead, close to the battery, about 15 A. The board's fuse can't protect that lead
+- [ ] A low-cell alarm on the battery's balance plug. The cutoff sees only the total, so it can miss one weak cell
+- [ ] Check the battery adapter's polarity with a meter before it first touches the board
+- [ ] LiPo habits: use a balance charger, stay with it while it charges on a surface that can't burn, unplug the battery after every drive, and retire one that is puffed or damaged
 
 **Software**
 - [ ] Battery monitor node: warn at 14.4 V, half speed at 14.0 V, clean shutdown at 13.6 V. Each step latches

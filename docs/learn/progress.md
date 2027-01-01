@@ -41,4 +41,4 @@ The target is 4 for everything. If a re-check goes badly, lower the level. That 
 | Fail-safe signals | 5 | ? | | | |
 | Power layout | 6 | ? | | | |
 
-Set "Re-check after" to two days after you pass. If the re-check goes well, do it again after a week, then a month.
+You pass a session when its finish line is ticked and you have answered Explain without notes. Set "Re-check after" to two days after that. If the re-check goes well, do it again after a week, then a month. Ask Claude for the same idea with new numbers each time, so that you test the method and not your memory of the answer.

@@ -25,13 +25,13 @@ The lessons ask before they explain. Every session has the same five parts:
 4. **Explain.** Passing isn't the same as understanding. Answer these without looking anything up.
 5. **Re-check.** Questions to answer at least two days later, from memory.
 
-Hints and answers are folded. Open one at a time, and only after you have written an attempt. If you need the answer, take it, then come back to that question another day.
+Hints and answers are folded. Open one at a time, and only after you have written an attempt. If you need the answer, take it, then come back to that question another day. Some questions have no answer on the page. Send those to Claude to be marked.
 
 ### Work through it with Claude
 
 A page can't react to a wrong answer, but a tutor can. In this project's chat, say **"teach me ROS session 1"**, or whichever session you're on. Send your real prediction, code or screenshot. Ask for "just tell me" whenever you want a straight answer.
 
-These files hold answers, so open them after the session that needs them: [DECISIONS.md](DECISIONS.md), the [motor board design sheet](../hardware/motor_board/README.md) and the folded parts of the [playground guide](../ROS/osr_playground/README.md).
+These files hold answers, so open them after the session that needs them: [DECISIONS.md](DECISIONS.md), the [roadmap](ROADMAP.md), the [motor board design sheet](../hardware/motor_board/README.md) and the folded parts of the [playground guide](../ROS/osr_playground/README.md).
 
 ## Before session 1: find your level
 
@@ -70,4 +70,4 @@ Record the result in [progress.md](learn/progress.md).
 | [9](learn/ros.md#session-9-plan-a-route) | A route planner | | |
 | [10](learn/ros.md#session-10-dodge-what-the-map-missed) | Obstacle dodging | | |
 
-The full plan for the rover is in the [roadmap](ROADMAP.md).
+The full plan for the rover is in the [roadmap](ROADMAP.md). It gives away some PCB answers, so read it after PCB session 5.

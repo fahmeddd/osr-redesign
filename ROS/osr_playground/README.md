@@ -70,7 +70,7 @@ The right-hand motors are mounted mirrored, so "forward" is a **negative** speed
 
 ## 3. The math, as questions
 
-Try each one on paper before you open it. [ROS session 1](../../docs/learn/ros.md#session-1-why-do-the-back-wheels-scrape) uses the second, so do that session first if you want to work it out yourself.
+Try each one on paper before you open it. Together they give away parts of [ROS sessions 1, 2 and 4](../../docs/learn/ros.md), so do those first if you want to work them out yourself.
 
 **Speed.** A wheel has a radius of 0.075 m. How far does it roll in one radian of turning? How many radians per second does it need for 0.4 m/s?
 
@@ -103,7 +103,7 @@ The inner wheel is closer to the center of the turn, so it steers more sharply a
 **Knowing where you are.** The middle wheels never steer. The left one rolls at $v_L$ and the right one at $v_R$, and each sits $d_4$ from the center line. What is the rover's forward speed? What is its turn rate? Check your formulas with both wheels equal, then with one the exact opposite of the other.
 
 <details>
-<summary>Check your answer</summary>
+<summary>Check your answer (gives away part of ROS sessions 2 and 4)</summary>
 
 $$v = \frac{v_L + v_R}{2} \qquad \omega = \frac{v_R - v_L}{2\,d_4}$$
 
@@ -142,6 +142,8 @@ Then, in the second window (`i` forward, `u` and `o` turn, `k` stop):
 ```bash
 ros2 run teleop_twist_keyboard teleop_twist_keyboard --ros-args -r cmd_vel:=cmd_vel_intuitive
 ```
+
+While the rover is standing still, `j` and `l` only steer the wheels. The keyboard can't make it spin on the spot.
 
 If the rover stops getting position updates, or stops getting closer to its target, `drive_square` stops it and says why. You can see this happen: run `ros2 node list`, then kill the virtual board with `pkill -f virtual_board` while the rover is moving.
 

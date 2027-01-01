@@ -11,7 +11,7 @@ Nothing is drawn yet. This is the design sheet to draw from, and [`kicad/`](kica
 Each block passes the full rover current, in this order:
 
 ```
-battery ─► fuse ─► reverse-battery ─► main switch ─► current ─┬─► LOGIC: three 5 V regulators
+battery ─► fuse ─► reverse-battery ─► main switch ─► current ─┬─► LOGIC: regulators
  (J1)    (+ D1)    protection        (soft start)    sensor   │
                                                               └─► MOTOR: stop link ─► RoboClaws,
                                                                                       later drivers
@@ -20,13 +20,13 @@ battery ─► fuse ─► reverse-battery ─► main switch ─► current ─
 | Block | Requirement | What it fixes |
 |---|---|---|
 | Ground | Battery negative joins the ground plane in copper. **No J4 or J5** | Stock connects battery negative to ground only through an external power meter. Without the meter, the board is dead |
-| Fuse, D1 | Fuse first, nearest the battery. D1 stays across it, cathode to the battery side | D1 lets braking current return to the battery if the fuse blows |
+| Fuse, D1 | Fuse first, nearest the battery, with a stated **DC** rating of 32 V or more and a breaking capacity near 1000 A, as on automotive blade fuses. JPL's glass fuse is listed for AC. D1 stays across it, cathode to the battery side | D1 lets braking current return to the battery if the fuse blows |
 | Reverse protection | P-channel MOSFET, 40 V or more, 5 mΩ or less, with a gate zener | With a reversed battery, current can flow through D1 even after the fuse blows |
-| Main switch | A small switch drives the gate of a second P-channel MOSFET, with a slow turn-on | Replaces R1, which leaks current around the switch when it is "off" |
+| Main switch | A small changeover switch drives the gate of a second P-channel MOSFET. It turns on slowly and **off quickly** | Replaces R1, which leaks current around the switch when it is "off" |
 | Battery light (R6) | Moved after the main switch | It drains the battery whenever it is plugged in |
 | Current sensor | INA260 always fitted, with R30 as bypass for bring-up | The current budget and battery monitor depend on it |
-| MOTOR line | Separate from LOGIC, through a removable link | An emergency stop can cut the motors and leave the Pi running |
-| Cutoff | Unpopulated footprints that can pull the main-switch gate off | Phase 4 adds the cutoff without a new board |
+| MOTOR line | Separate from LOGIC, through a removable link | An emergency stop can cut the motors and leave the Pi running. Closing the link onto empty driver capacitors has no soft start, so **move it only with the main switch off** |
+| Cutoff | Unpopulated footprints that can join the main switch's gate to its source, so it turns off quickly | Phase 4 adds the cutoff without a new board |
 
 <details>
 <summary>Which way round the main switch goes (the answer to part of PCB session 1)</summary>
@@ -37,9 +37,9 @@ When both MOSFETs are placed correctly, the main switch's own body diode still l
 
 **Plugging in a battery causes a voltage spike.** The cable's inductance and the board's ceramic capacitors ring like a bell, to about twice the supply or more. For 16.8 V, plan on 34–40 V. So:
 
-- A 470–1000 µF, 35 V or higher electrolytic capacitor where power enters. Its internal resistance damps the ringing.
-- A TVS diode with about 18 V standoff on LOGIC, and one on MOTOR for braking energy.
-- Regulator chips that operate to 36 V or more and survive at least 40 V.
+- **Nothing from ground to any net before Q1.** With a reversed battery, D1 would feed it around the fuse.
+- A 470–1000 µF, 35 V or higher electrolytic capacitor **after the main switch**, so the soft start charges it. Before the switch, it would spark at the plug.
+- A TVS diode with about 18 V standoff on LOGIC, and one on MOTOR for braking energy, on the rover side of the link.
 
 ## Regulators
 
@@ -59,6 +59,8 @@ From a full battery to 5.1 V, that is $D = 5.1/16.8 = 0.30$, which any buck chip
 
 Four stalled servos draw about 8.3 A at 5 V, which is why one 5–6 A regulator is not enough.
 
+- Regulator chips that operate to 36 V or more and survive at least 40 V.
+- Set each chip's undervoltage lockout so it starts only above about 11 V. Otherwise it starts while the main switch is still turning on, and adds to that MOSFET's heat.
 - At least 1000 µF across the servo connectors, split between the two sides.
 - Copy the datasheet's layout exactly. The loop from input capacitor to switch to ground must be as small as possible.
 - A solder jumper between each regulator and its rail, so each can be tested alone.
@@ -90,10 +92,12 @@ Two of these, one per side of the rover. They are unused until Phase 3, but have
 
 | Connector | Pins |
 |---|---|
-| Power (XT30) | MOTOR+, GND |
-| 6-pin locking, same family as the motor plugs | 5 V servo ×2, GND ×2, STOP, OE |
+| Power (XT30, **female** here) | MOTOR+, GND |
+| 6-pin locking, **a different family from the motor plugs**, so they can't be swapped | 5 V servo ×2, GND ×2, STOP, OE |
 
-**STOP** goes low if any of the three stock stop lines goes low. On the driver board it must reach the driver chips' enable pins directly, so the wheels stop even if the Pico has crashed. Today those lines end at the RoboClaws and would do nothing without them. Data goes to each Pico over USB.
+Only the battery input, J1, is a male XT30 on this board, so a battery can't be plugged in past the fuse. A driver board's own male input would still accept one, so label it "not for battery".
+
+**STOP** goes low if any of the three stock stop lines goes low: three Schottky diodes and a 4.7 kΩ pull-up to 3.3 V, with a 100 kΩ pull-down on each driver board. On the driver board it must reach the DRV8262's nSLEEP pins directly, so the wheels stop even if the Pico has crashed. They coast, not brake. Releasing STOP must not restart them: the Pico reads STOP too, and waits for a fresh command. Today those lines end at the RoboClaws and would do nothing without them. Data goes to each Pico over USB.
 
 ## Space
 
@@ -110,6 +114,7 @@ Two of these, one per side of the rover. They are unused until Phase 3, but have
 - [ ] Schematic redrawn, and every connector compared with JPL's pin by pin
 - [ ] Continuity traced on paper: battery to every regulator, and every ground back to the battery
 - [ ] A labeled test point on every rail
+- [ ] The main switch's gate circuit simulated with the chosen MOSFET: plugging in while off, turning on, and turning off at 10 A. Each stays inside its safe-operating-area graph
 - [ ] ERC and DRC pass with zero errors, and heights checked in the 3D view
 - [ ] Layout printed at full size with the real parts laid on it
 
@@ -117,6 +122,7 @@ Two of these, one per side of the rover. They are unused until Phase 3, but have
 
 First power-up is always from a bench supply at 14.8 V with a 1 A limit, never the battery. Raise the limit for each load test: about 2.5 A for the Pi rail, 5 A for both servo rails together. You need power resistors as test loads.
 
+- [ ] Fuse removed, supply the right way round, 0.1 A limit: the board stays dead. If it comes alive, D1 is backwards
 - [ ] Reversed supply, 0.1 A limit: almost no current flows
 - [ ] Main switch off: under 1 mA drawn at the battery lead
 - [ ] Each regulator holds within 5% from no load to full load, before its jumper is closed

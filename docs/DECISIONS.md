@@ -15,7 +15,7 @@ Checked against JPL's board files, datasheets and running code in December 2026.
 **Would change it:** the driver boards don't fit the 95 × 85 mm the RoboClaws leave. That check comes before ordering the first board.
 
 ### 2. An emergency stop that needs no software
-**Choice:** the stop signal reaches the driver chips' enable pins directly, and motor power has its own line that a button can cut.
+**Choice:** the stop signal reaches the driver chips' shut-off pins directly (nSLEEP on the DRV8262), and motor power has its own line that a button can cut. With nSLEEP low the wheels coast, and releasing it must not restart them.
 **Why:** the time you need a stop most is when the software has gone wrong. On the stock board the stop lines only reach the RoboClaws, so removing those would silently remove the stop.
 **Rejected:** a stop message over USB. It fails exactly when the Pi or Pico does.
 **Would change it:** nothing. This one is a safety rule.
@@ -29,7 +29,7 @@ Checked against JPL's board files, datasheets and running code in December 2026.
 **Would change it:** the MOSFET runs too hot. At 10 A and 5 mΩ it should make 0.5 W.
 
 ### 4. An electronic main switch in place of R1
-**Choice:** a small switch controls a MOSFET that turns on slowly.
+**Choice:** a small changeover switch controls a MOSFET that turns on slowly and off quickly. A slow turn-off under load would heat it far more than turning on does.
 **Why:** R1 sits across the stock switch. It pre-charges the board gently, but it never stops conducting. With the battery light (R6), "off" draws an estimated 28 mA and empties a 5 Ah pack in about a week.
 **Rejected:** removing R1 and changing nothing else. The capacitors would then charge in one hard surge at the switch contacts.
 **Would change it:** the MOSFET can't handle the turn-on. Check its safe-operating-area graph for the time you choose.
@@ -47,7 +47,7 @@ Checked against JPL's board files, datasheets and running code in December 2026.
 
 ### 7. Parts that survive 40 V, plus damping
 **Choice:** both.
-**Why:** plugging in the battery can ring to 34–40 V. The damping capacitor should prevent it. The rating covers the day the capacitor fails or a longer cable is used.
+**Why:** plugging in the battery can ring to 34–40 V. With the main switch off, that spike stops at the two MOSFETs. After it, the slow turn-on, the capacitor and the TVS diodes keep the board calm. The rating covers the day one of them fails or a longer cable is used.
 **Rejected:** 24 V or 30 V parts with damping alone. They're cheaper, but leave no margin.
 
 ## Driver boards

@@ -16,7 +16,7 @@ Run this in an Ubuntu window:
 ros2 run osr_playground scrape
 ```
 
-It shows a left turn of radius 1 m, measured to the center of the rover. Scrape is how much a wheel is dragged instead of rolling:
+It shows a left turn of radius 1 m at 0.4 m/s, both measured at the center of the rover. Scrape is how much a wheel is dragged instead of rolling:
 
 ```
 wheel          steer (deg)  speed (m/s)   scrape
@@ -63,7 +63,7 @@ Your line, the forward distance and the sideways distance make a right triangle.
 
 1. Write a formula for the left front wheel's angle and speed that reproduces the table. Don't go on until it does.
 2. Use the same reasoning to work out the angle and speed of both **back** wheels.
-3. Open `ROS/osr_control/osr_control/kinematics.py`. Find out what JPL's code does instead, and say in one sentence why that is wrong.
+3. Open `ROS/osr_control/osr_control/kinematics.py`. Find out what JPL's code does instead, and say in one sentence why that is wrong. Stop reading when you reach `calculate_rotate_in_place_cmd`, because the rest answers sessions 2 and 4.
 4. Fix it. Before running anything, predict the new back-wheel rows of the table.
 
 <details>
@@ -92,12 +92,23 @@ The tool prints the angles as negative, because the back wheels steer the opposi
 
 </details>
 
+<details>
+<summary>Check your predictions</summary>
+
+1. It drags sideways. To roll cleanly, it has to point the way that its own spot on the trolley is moving.
+2. Level with the middle wheels, 1 m to the left of the center.
+3. At a right angle to it.
+4. The turning point is on the line through their axles, so they already point the right way. They only need the right speeds.
+5. Their angles copy the front wheels exactly, but the back axle is farther from the center than the front one.
+
+</details>
+
 ### Finish line
 
 - [ ] `scrape`, `scrape 0.45` and `scrape -1.0` all show 0% on every wheel
 - [ ] `cd ~/osr_ws/src/osr-rover-code/ROS/osr_playground && python3 -m pytest test` says `1 xpassed` instead of `1 xfailed`. Then delete the `@pytest.mark.xfail(...)` line above `test_back_wheels_roll_cleanly`, so the test guards your fix
 - [ ] One of JPL's own tests in `ROS/osr_control` now fails. Work out whether your fix or the test is wrong, then change the right one
-- [ ] Committed. This is your first real improvement to JPL's rover
+- [ ] Committed. This is your first real improvement to JPL's rover. If Git asks who you are, run `git config --global user.name "Your Name"` and `git config --global user.email "you@example.com"` once, then commit again
 
 ### Explain
 
@@ -120,6 +131,13 @@ You can pass those tests without understanding why your fix works, so these matt
 
 From memory: a different rover has its front axle 0.40 m ahead of center and wheels 0.20 m to each side. It turns **right** with a radius of 2 m. What is the angle of each front wheel, and which one is steeper?
 
+<details>
+<summary>Check your numbers</summary>
+
+Right: $\arctan(0.40 / 1.80) = 12.5°$. Left: $\arctan(0.40 / 2.20) = 10.3°$. The right wheel is on the inside of the turn, so it is steeper.
+
+</details>
+
 ---
 
 ## Session 2: how far have we driven?
@@ -135,7 +153,13 @@ Start the playground with `mission:=none`, and in a second window drive it forwa
 1. What would you need to know about a wheel to turn "it has rotated this far" into meters?
 2. All six wheels are rolling forward at the same speed. You average their six reported speeds. What do you get?
 
-Now run `ros2 topic echo /drive_state --once` while the rover drives, and compare.
+Now stop the keyboard with `Ctrl+C`, and drive steadily from that window instead:
+
+```bash
+ros2 topic pub -r 10 /cmd_vel geometry_msgs/msg/Twist '{linear: {x: 0.2}}'
+```
+
+In a **third** window, run `ros2 topic echo /drive_state --once` and compare. If every speed is 0, the rover wasn't moving, so try again. Press `Ctrl+C` in the second window when you're done.
 
 3. The square has four sides of 1.5 m, and the rover spins on the spot at each corner. What **should** your node say at the end?
 4. During a spin, the wheels turn but the center goes nowhere. Which ways of combining the wheels would be fooled?
@@ -175,10 +199,22 @@ On a curve, the corner wheels travel a longer path than the center does. Which p
 
 </details>
 
+<details>
+<summary>Check your predictions</summary>
+
+1. The wheel's radius, 0.075 m.
+2. Zero. The right-hand motors are mounted mirrored, so they report negative speeds.
+3. About 6 m. The spins add nothing.
+4. Anything that uses `abs()`, and a plain average of the raw speeds. In a spin, all six raw speeds have the same sign.
+
+</details>
+
 ### Finish line
 
+Start things in this order, or your node misses the beginning of the first side: launch with `mission:=none`, start your node, then run `ros2 run osr_playground drive_square` in a third window.
+
 - [ ] After one full square, your node reads between 5.9 m and 6.1 m
-- [ ] Spinning on the spot changes it by less than 1 cm
+- [ ] Spinning on the spot changes it by less than 1 cm. The keyboard can't spin the rover, so use `ros2 topic pub -r 10 /cmd_vel geometry_msgs/msg/Twist '{angular: {y: -0.8}}'`, and check that the wheels really turn
 - [ ] You can say why it isn't exactly 6.00
 
 <details>
@@ -196,9 +232,25 @@ In a simulation of the same square, the signed average of the two middle wheels 
 2. Your node never speaks to `virtual_board` directly. Why is that useful when the real PCB arrives?
 3. If one wheel spins on ice, what does your node report?
 
+<details>
+<summary>Check your explanations</summary>
+
+1. The distance from the start is a straight line. After a full square it is almost zero, but you drove 6 m.
+2. The real board publishes the same topic, so your node works without a change.
+3. Too much, if it is a wheel that you use. With two wheels averaged, half of the false distance gets through. If it is a wheel that you ignore, nothing changes.
+
+</details>
+
 ### Re-check
 
 From an empty file and without opening `distance.py`: write a node that prints a warning whenever `/drive_state` goes quiet for half a second. Then, separately, redo the session 1 re-check with a left turn.
+
+<details>
+<summary>Check your numbers</summary>
+
+For the left turn, the two angles swap sides: left 12.5°, right 10.3°.
+
+</details>
 
 ---
 
@@ -208,7 +260,7 @@ From an empty file and without opening `distance.py`: write a node that prints a
 
 ### Study first
 
-[Set up PythonRobotics](#setting-up-pythonrobotics), then open [move to pose][mtp]. Its robot chases a target using three gains. **Before** running it, say what each gain seems to do. Then change one gain at a time, and predict the path before each run.
+[Set up PythonRobotics](#setting-up-pythonrobotics), then open [move to pose][mtp]. Its robot chases a target using three gains. **Before** running it, say what each gain seems to do. The example picks random starts and goals, so replace everything inside `main()` with one fixed run: `move_to_pose(2, 2, 0, 12, 8, 0)`. Then change one gain at a time in the `PathFinderController(9, 15, 3)` line, and predict the path before each run.
 
 ### Predict
 
@@ -219,7 +271,7 @@ From an empty file and without opening `distance.py`: write a node that prints a
 
 ### Build
 
-Subscribe to `/odom`, publish `/cmd_vel`, and start from `drive_square.py`. Keep its two safety stops: find them and say what each one guards against. Cap the speed at 0.4 m/s, and choose a stopping distance that the rover can really hit.
+Subscribe to `/odom`, publish `/cmd_vel`, and start from `drive_square.py`. Launch with `mission:=none`, so that only your node is driving. Keep its two safety stops: find them and say what each one guards against. Cap the speed at 0.4 m/s, and choose a stopping distance that the rover can really hit.
 
 <details>
 <summary>Hint 1: it circles the target</summary>
@@ -229,15 +281,32 @@ What turning radius is your node asking for near the target? What does JPL's cod
 </details>
 
 <details>
-<summary>Hint 2: it can't reach (0, 1)</summary>
+<summary>Hint 2: it gets to (0, 1) facing the wrong way</summary>
 
 Driving and steering isn't the rover's only way to move. What does `drive_square` do at a corner?
 
 </details>
 
+<details>
+<summary>Hint 3: it gives up while turning</summary>
+
+`drive_square` measures "getting closer" one way when it drives and another way when it turns. What should count as progress while you spin?
+
+</details>
+
+<details>
+<summary>Check your predictions</summary>
+
+1. If it only aims at the target, it curves left and arrives facing about 35° left of where it started.
+2. It gets slower and slower, and never quite arrives. It needs a stopping distance, and a minimum speed helps.
+3. Almost every command hits the speed limit, and it asks for turns far tighter than 0.45 m.
+4. Not in one sweep. A half circle to the left gets there facing backward. Driving forward only, it has to loop right around. Spinning on the spot is simpler.
+
+</details>
+
 ### Finish line
 
-- [ ] From the start, the rover stops within 5 cm of (2, 1), facing roughly forward
+- [ ] From the start, the rover stops within 5 cm of (2, 1), facing within 15° of the direction it started in
 - [ ] Ask for (0, 1), still facing forward. If it misses, explain why in writing **before** you fix it
 - [ ] Kill the virtual board mid-drive. The rover's node stops and says why
 
@@ -259,6 +328,15 @@ Driving and steering isn't the rover's only way to move. What does `drive_square
 ### Re-check
 
 Without running it: what would your node do if the target were directly **behind** the rover? Predict, then test. Separately: why would averaging all six raw wheel speeds have failed in session 2?
+
+<details>
+<summary>Check after you've tested</summary>
+
+It depends on what you built, so explain what you saw. A node that only steers swings around in a half circle. One that can spin turns first, then drives straight. Either may trip the "not getting closer" stop, because a half turn takes longer than 3 seconds.
+
+The right-hand speeds are negative going forward, so they cancel the left-hand ones and you get zero. In a spin they don't cancel.
+
+</details>
 
 ---
 
@@ -296,21 +374,23 @@ With the left front wheel slipping instead, `/odom` is still perfect, because it
 ### Build
 
 1. Give the virtual board a way to make a chosen wheel slip by a chosen amount, set while it runs or at launch.
-2. Publish `/true_pose`, where the rover really is, next to the estimate.
+2. Publish `/true_pose`, where the rover really is, next to the estimate. Include its speed and turn rate, because sessions 5 and 7 need them.
 
 Decide first: what does the encoder on a slipping wheel report? What does the ground see? Write down your slip model and one way it differs from real sand.
 
 <details>
 <summary>Hint 2: where the truth comes from</summary>
 
-The commanded wheel speeds describe how the body would move with perfect grip. Keep that separate from what the encoders report. Your session 1 geometry already links wheel speeds to body motion.
+Use the speeds that the simulated motors have actually **reached** (`drive_speed`), before you add any slip. Don't use the commands, because motors need time to speed up. Keep these true speeds separate from what the encoders report.
+
+Two wheels are enough to work out the body's motion. Which two stay honest while the steering is still swinging into place?
 
 </details>
 
 ### Finish line
 
 - [ ] With no slip, `/true_pose` and `/odom` agree within 1 cm after a full square
-- [ ] The 20% slip above reproduces your calculated heading error within 5°
+- [ ] With the 20% slip above, drive straight at 0.4 m/s. When `/true_pose` reaches x = 4.0 m, the heading error in `/odom` is within 5° of the one you calculated. Go by distance, not time: the rover drives on for 2 seconds after the last command
 - [ ] A test covers both cases
 
 ### Explain
@@ -331,6 +411,13 @@ The commanded wheel speeds describe how the body would move with perfect grip. K
 ### Re-check
 
 The **right** middle wheel slips by 10% at 0.3 m/s. Which way does `/odom` curve, and how fast? No notes.
+
+<details>
+<summary>Check your number</summary>
+
+To the left. The right wheel reads 0.33 m/s, so the turn rate is $0.03 / 0.506 = 0.059$ rad/s, or about 3.4° every second.
+
+</details>
 
 ---
 
@@ -364,6 +451,33 @@ Six wheels give twelve of these. They are linear in the three unknowns, so they 
 
 </details>
 
+<details>
+<summary>Check your predictions</summary>
+
+1. Forward, sideways and turning.
+2. Twelve: two for each wheel.
+3. If they agree, every wheel is rolling cleanly. If they don't, a wheel is slipping, or one of your settings is wrong.
+4. The average is 103 cm. Without the 108 it would be 100.5, so one bad reading pulls the answer by 2.5 cm.
+5. Compare with the numbers you measure at the finish line.
+
+</details>
+
+<details>
+<summary>If `lstsq` is new to you</summary>
+
+This is the table from question 4. Each row of `A` is one fact, and each column is one unknown:
+
+```python
+import numpy as np
+A = np.array([[1.0], [1.0], [1.0]])
+b = np.array([100.0, 101.0, 108.0])
+answer = np.linalg.lstsq(A, b, rcond=None)[0]
+```
+
+Your rover has three unknowns, so its `A` has three columns. How many rows?
+
+</details>
+
 ### Build
 
 Write the estimator as a plain function with no ROS in it, and test it. Then wrap it in a node that publishes its own odometry. Use `numpy.linalg.lstsq`, but first solve a two-wheel case by hand, so you know what it should say.
@@ -372,14 +486,17 @@ Your session 1 fix has to be in place. Why would this estimator notice if it wer
 
 ### Finish line
 
-- [ ] With no slip, it matches `/true_pose` on straight lines, curves and spins
-- [ ] With the left middle wheel slipping by 20%, its heading error is much smaller than `/odom`'s
+- [ ] With no slip, its speed and turn rate match the true ones on a steady straight line, curve and spin, once the wheels have finished steering and speeding up
+- [ ] With no slip, drive a full square. Expect to end roughly 12 cm and 6° away from `/true_pose`. Find the moments when the error appears, and say why
+- [ ] With the left middle wheel slipping by 20%, you have measured its turn rate error and `/odom`'s, and compared both with your prediction
 - [ ] A test feeds it made-up wheel speeds from a known motion and gets that motion back
 
 <details>
 <summary>Check your numbers</summary>
 
 Driving straight at 0.4 m/s with that slip, two wheels say −0.158 rad/s. Six wheels say about −0.034 rad/s. That is nearly five times better, and still wrong.
+
+In the square with no slip, the error appears each time the steering swings. For up to 0.3 s the wheels point the wrong way for the motion they are making, so they fight each other. Expect 1° to 3° each time.
 
 </details>
 
@@ -400,7 +517,16 @@ Driving straight at 0.4 m/s with that slip, two wheels say −0.158 rad/s. Six w
 
 ### Re-check
 
-Write one wheel's two equations from memory, and test them on a pure spin. Then: in session 3, why couldn't the rover simply drive to (0, 1)?
+Write one wheel's two equations from memory, and test them on a pure spin. Then: in session 3, why couldn't the rover reach (0, 1) in one sweep, still facing forward?
+
+<details>
+<summary>Check your answer</summary>
+
+In a pure spin, $v_x = v_y = 0$, so $-\omega y = s\cos\delta$ and $\omega x = s\sin\delta$.
+
+The target is directly to the side. One sweep to the left gets there, but the rover has turned half a circle by then.
+
+</details>
 
 ---
 
@@ -429,14 +555,24 @@ If you remove the only liar, what should happen to everyone else's disagreement?
 <details>
 <summary>Hint 2: it flickers on and off</summary>
 
-Wheels speed up at different times, so they disagree briefly in every turn. How long should a wheel misbehave before you believe it? What does waiting cost you?
+The steering takes up to 0.3 s to swing and the wheels take time to speed up, so they disagree briefly in every turn. How long should a wheel misbehave before you believe it? What does waiting cost you?
+
+</details>
+
+<details>
+<summary>Check your predictions</summary>
+
+1. The one that disagrees most is a good first guess.
+2. Yes. When all three left wheels slip by 20%, the front and back wheels on the healthy right side disagree just as much as the guilty ones.
+3. The five that are left agree almost perfectly.
+4. There are none. Six wheels that are all wrong by the same 20% agree with each other.
 
 </details>
 
 ### Finish line
 
 - [ ] Any single wheel slipping by 20% is named correctly
-- [ ] With that wheel ignored, the heading error over 10 s is under 2°
+- [ ] Start the slip when the rover is already rolling steadily. Over the next 10 s, the heading picks up less than 2° of error
 - [ ] No false alarms over three normal squares
 - [ ] All three left wheels slipping together is reported as "not sure", not as one guilty wheel
 
@@ -451,13 +587,20 @@ Wheels speed up at different times, so they disagree briefly in every turn. How 
 
 1. Nothing at all. The wheels agree perfectly on a motion that isn't happening. The mistake is shared, so you need a sensor that doesn't touch the ground.
 2. Too low throws away good wheels. Too high lets bad ones through.
-3. Two wheels at different places already give four facts for three unknowns, so there is one spare to check with. One wheel gives two facts, which isn't enough to solve. In practice you want more spares than that.
+3. Two wheels at different places already give four facts for three unknowns, so there is one spare to check with. One wheel gives two facts, which isn't enough to solve. In practice you want more spares than that: driving straight, a slip in a left and right pair looks exactly like a turn, so the spare shows nothing.
 
 </details>
 
 ### Re-check
 
 Three thermometers read 20.1, 20.3 and 26.0. A fourth reads 20.2. Explain how your method from this session handles them. Then predict the same for 20, 20, 26 and 26.
+
+<details>
+<summary>Check your answer</summary>
+
+Drop 26.0 and the other three agree to within 0.2, so it is the odd one out. With 20, 20, 26 and 26, no single reading can be dropped to make the rest agree. The honest answer is "not sure".
+
+</details>
 
 ---
 
@@ -479,9 +622,12 @@ An IMU measures turn rate without touching the ground. Its weakness is **bias**:
 4. Can comparing the two tell you about slip that session 6 couldn't see?
 
 <details>
-<summary>Check your number</summary>
+<summary>Check your predictions</summary>
 
-$0.01 \times 60 = 0.6$ rad, or about 34°.
+1. $0.01 \times 60 = 0.6$ rad, or about 34°.
+2. Over one second, the gyro: it can be wrong by only about 0.6°, even if a wheel slips. Over ten minutes its bias adds up to nearly a full turn, so the wheels are better, as long as they mostly grip.
+3. The bias. The true turn rate is zero, so whatever the gyro reads is its own error.
+4. Yes. When all three left wheels slip together, the wheels report a turn that the gyro doesn't feel.
 
 </details>
 
@@ -494,7 +640,7 @@ $0.01 \times 60 = 0.6$ rad, or about 34°.
 <details>
 <summary>Hint 1: start smaller</summary>
 
-Before any matrices, track one number: the bias. While the wheels grip, what does gyro minus wheel turn rate give you, on average?
+Before any matrices, track one number: the bias. While the wheels grip, what does gyro minus wheel turn rate give you, on average? Tracking that one number well can be enough to pass the finish line. The full Kalman filter is the next step up.
 
 </details>
 
@@ -523,7 +669,7 @@ Drive for 60 s with gentle turns. For 5 s in the middle, all three left wheels s
 <summary>Check your explanations</summary>
 
 1. How far to move from the prediction toward the measurement, based on which one is less certain.
-2. Not the bias: it never sees honest wheels to compare with. Its heading drifts like the gyro's. Standing still at the start fixes this.
+2. Short turns: over a few seconds, the gyro is still good. Not the bias, because it never sees honest wheels to compare with. If it throws the wheels out from the start, its heading drifts like the gyro's. If it trusts them at first, it learns the slip as if it were bias and does far worse. Standing still at the start gives it a good bias first. Then it can recognize the slip, if its limit for "strongly disagree" is strict enough.
 3. The rover isn't turning, so the gyro correctly reads nothing. You need something that sees the world, such as a camera, lidar or GPS.
 
 </details>
@@ -531,6 +677,15 @@ Drive for 60 s with gentle turns. For 5 s in the middle, all three left wheels s
 ### Re-check
 
 From memory: derive how you would estimate the bias using only a rover standing still. Then redo the session 5 equations for a wheel at (−0.3, 0.2).
+
+<details>
+<summary>Check your answers</summary>
+
+Standing still, the true turn rate is zero, so the bias is the average of the gyro readings. A longer average removes more of the noise.
+
+For the wheel: $v_x - 0.2\,\omega = s\cos\delta$ and $v_y - 0.3\,\omega = s\sin\delta$.
+
+</details>
 
 ---
 
@@ -547,9 +702,11 @@ Your virtual board slips only when you tell it to. [Gazebo](../../ROS/osr_gazebo
 3. Will your session 6 threshold survive? Why?
 
 <details>
-<summary>Check your number</summary>
+<summary>Check your predictions</summary>
 
-The wheels cover 0.082 m per radian, and you count 0.075 m. You read about 9% short.
+1. Some good ones: wheels that always slip a little, weight that shifts between wheels, and legs that move on bumps. The constant slip hurts an estimator most, because every turn adds to the heading error.
+2. The wheels cover 0.082 m per radian, and you count 0.075 m. You read about 9% short.
+3. Probably not. You chose it with wheels that gripped perfectly, and here they never quite agree. Measure again on flat ground before you trust it.
 
 </details>
 
@@ -562,6 +719,7 @@ The simulator isn't ready for your nodes yet. Read its guide and work out what i
 
 - It doesn't publish `/drive_state` or `/corner_state`, and `/odom` is switched off in its launch file. Its guide lists the bridge as a follow-up.
 - It has no IMU.
+- Its wheels aren't where `osr_params.yaml` says. The middle ones touch the ground about 0.274 m from the center line, not 0.253 m, and 2 cm ahead of center. Work out all six from the URDF, or you'll mistake a wrong setting for slip.
 - It has an empty, flat world.
 - Its wheels collide as simple shapes, which is fine on flat ground. Rough ground needs shapes for the legs too.
 
@@ -569,10 +727,17 @@ The simulator isn't ready for your nodes yet. Read its guide and work out what i
 
 Take them in the order you can test them. Get flat ground working end to end before you add a single bump. Gazebo also needs to tell you the rover's true position, so find out how.
 
+<details>
+<summary>Hint: the true position</summary>
+
+Look up Gazebo's `OdometryPublisher` system plugin. It goes in the rover's URDF, and `ros_gz_bridge` carries its topic over to ROS. Use it only to check your estimator, and never feed it in.
+
+</details>
+
 ### Finish line
 
 - [ ] Your estimator runs in Gazebo with no changes to its math, only its settings
-- [ ] On flat ground, it finishes a square within 5% of the distance driven
+- [ ] On flat ground, after one 1.5 m square, its position is within 0.4 m of the true one, and much closer than `/odom`. The wheels are enough for this. You don't need an IMU
 - [ ] On one bump or ramp, you have a plot of estimate against truth, and a written reason for the biggest error
 
 ### Explain
@@ -580,6 +745,15 @@ Take them in the order you can test them. Get flat ground working end to end bef
 1. Your math assumes flat ground. What breaks first on a slope?
 2. Something fails here that worked in the playground. How do you find out whether the code or the simulator is wrong?
 3. What would still surprise you on the real rover?
+
+<details>
+<summary>Check your explanations</summary>
+
+1. The distance. The wheels measure along the slope, which is longer than the same trip on a flat map. On a bump, some wheels also climb while others don't, so they stop agreeing.
+2. Make the case smaller until you can work out the answer by hand, such as one second straight ahead. Check what goes into your code before you check what comes out.
+3. Some examples: parts that bend, loose gears, a sagging battery, late messages, and ground that is never the same twice.
+
+</details>
 
 ### Re-check
 
@@ -595,12 +769,19 @@ Without notes: name what each of sessions 4 to 7 added, and one failure each one
 
 Open [A*][astar] and run it. Each square's score is the cost so far plus a guess of the cost to go. Before each change, predict the effect on the squares searched **and** on the route: set the guess to zero, then multiply it by five.
 
+<details>
+<summary>After you've run all three</summary>
+
+On the example's map, the route comes out the same length every time, even with the guess multiplied by five. Was that luck? Predict 2 asks the same thing.
+
+</details>
+
 ### Predict
 
 1. Why does A* need a guess at all? What does it do without one?
 2. Your guess says 10 m when the truth is 6 m. What can go wrong?
 3. The planner treats the rover as a dot. How would you stop a real rover from clipping corners, without changing the search?
-4. Measure from the rover's dimensions: how wide a circle does it need to spin on the spot? A wheel is 52 mm wide with a radius of 75 mm.
+4. Work it out from the rover's dimensions: what is the radius of the circle it needs to spin on the spot? A wheel is 52 mm wide with a radius of 75 mm.
 
 <details>
 <summary>Hint 1: the circle</summary>
@@ -610,7 +791,12 @@ Which corner of which wheel is farthest from the center? Add the wheel's own siz
 </details>
 
 <details>
-<summary>Check your number</summary>
+<summary>Check your predictions</summary>
+
+1. The guess pulls the search toward the goal. Without it, A* spreads out evenly in all directions. It still finds the shortest route, but more slowly.
+2. It can settle for a longer route, because the best one looked too expensive to try.
+3. Grow every obstacle by the radius of the rover, then plan for a dot.
+4. See below.
 
 The outer back corner is $0.310 + 0.075 = 0.385$ m back and $0.177 + 0.026 = 0.203$ m out, with the wheels straight. That is 0.435 m from the center, so about 0.5 m is a sensible radius with room to spare.
 
@@ -619,6 +805,27 @@ The outer back corner is $0.310 + 0.075 = 0.385$ m back and $0.177 + 0.026 = 0.2
 ### Build
 
 Write your own A* on a map you draw in a text file. Then feed the route to your session 3 node as a list of points. Decide whether diagonal moves are allowed, what they cost, and how you thin out a route with a point in every square.
+
+<details>
+<summary>Hint 2: it circles one of the points forever</summary>
+
+How far apart are your points, compared with the tightest turn? Either spin to face the next point, or drop every point that you can skip in a straight line without getting too close to an obstacle.
+
+</details>
+
+<details>
+<summary>Hint 3: the map and the rover disagree</summary>
+
+`/odom` starts at (0, 0) facing along x. Rows in a text file count downward, but y counts upward. Write the conversion both ways and test it.
+
+</details>
+
+<details>
+<summary>Hint 4: it finds no route</summary>
+
+How wide is the grown rover? About 1 m, so draw your gaps at least 1.2 m wide.
+
+</details>
 
 ### Finish line
 
@@ -637,7 +844,7 @@ Write your own A* on a map you draw in a text file. Then feed the route to your 
 <summary>Check your explanations</summary>
 
 1. When the guess never claims more than the true remaining cost. A guess of zero qualifies, and is just slower.
-2. There are four times as many squares, so expect at least about four times the work.
+2. There are four times as many squares, so with obstacles to get around, expect about four times the work. With a clear run to the goal, a good guess keeps it nearer double.
 3. Stop and spin, which is exact but slow. Or round it with a curve of at least 0.45 m, which is smooth but leaves the planned line, so the clearance has to allow for it.
 
 </details>
@@ -645,6 +852,13 @@ Write your own A* on a map you draw in a text file. Then feed the route to your 
 ### Re-check
 
 On paper, run A* on a 4 × 4 grid with two blocked squares, writing each score. Then explain what session 7's filter would do if the rover were lifted and turned by hand.
+
+<details>
+<summary>Check your answer</summary>
+
+Have Claude mark the grid. As for the filter: the gyro feels the turn and the wheels don't. That is a big disagreement, so the filter should ignore the wheels and follow the gyro. The heading comes out right.
+
+</details>
 
 ---
 
@@ -654,7 +868,14 @@ On paper, run A* on a 4 × 4 grid with two blocked squares, writing each score. 
 
 ### Study first
 
-The [dynamic window approach][dwa] imagines many possible speed and turn pairs, plays each forward a few seconds, and scores them. Predict what happens if you remove each of its three scores in turn. Then try it.
+The [dynamic window approach][dwa] imagines many possible speed and turn pairs, plays each forward a few seconds, and scores them. Predict what happens if you remove each of its three scores in turn. Then try it, by setting each `..._cost_gain` to zero.
+
+<details>
+<summary>After you've tried it</summary>
+
+Without the goal score or the speed score, it never arrives. Without the obstacle score it arrives sooner and passes closer, but it still doesn't hit anything. Find the lines that explain why.
+
+</details>
 
 ### Predict
 
@@ -671,21 +892,29 @@ Turn 18 rad/s² into m/s² with the wheel radius. Then, how far does something g
 </details>
 
 <details>
-<summary>Check your numbers</summary>
+<summary>Check your predictions</summary>
 
 $18 \times 0.075 = 1.35$ m/s², so $0.4^2 / (2 \times 1.35) \approx 0.06$ m. One 0.05 s tick at 0.4 m/s adds 0.02 m. A real rover will need more, so measure it.
 
-Turning tighter than 0.45 m is out, so at speed $v$ the turn rate can't be more than $v / 0.45$.
+Turning tighter than 0.45 m is out, so at speed $v$ the turn rate can't be more than $v / 0.45$. The wheels can only change speed so fast, and the steering needs time to swing. Those are limits on the next moment too.
 
 </details>
 
 ### Build
 
-Follow your session 9 route, and avoid obstacles that aren't on its map. There is no distance sensor yet, so publish pretend obstacles. Write the "can I still stop?" check first, and test it alone, before any scoring.
+Follow your session 9 route, and avoid obstacles that aren't on its map. There is no distance sensor yet, so publish pretend obstacles. A real sensor would see everything nearby, so publish the mapped obstacles as well as the surprises. Write the "can I still stop?" check first, and test it alone, before any scoring.
+
+<details>
+<summary>Hint 2: it wanders instead of giving up</summary>
+
+There may always be one more safe move. What would tell you that none of them is helping?
+
+</details>
 
 ### Finish line
 
-- [ ] The rover avoids an obstacle placed on its route and then returns to the route
+- [ ] Where there is more than 1 m of room beside it, the rover avoids an obstacle placed on its route and then returns to the route
+- [ ] While it deals with a surprise, it never touches an obstacle that was on the map
 - [ ] Blocked completely, it stops and says so
 - [ ] An obstacle that appears too close to dodge makes it brake, not swerve
 - [ ] It never asks for a turn tighter than 0.45 m while driving

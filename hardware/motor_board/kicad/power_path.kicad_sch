@@ -9,7 +9,7 @@
 		(comment 1 "Requirements: hardware/motor_board/README.md")
 	)
 	(lib_symbols)
-	(text "DRAW THIS SHEET FIRST, from your own sketch. See PCB session 1 in docs/learn/pcb.md.\n\nMain parts, in no particular order:\n- U1 INA260 current sensor, with R30 as a bypass\n- Q1 P-MOSFET, blocks a reversed battery\n- F1 fuse, 10 A, with D1 across it\n- J1 battery connector (XT30 male)\n- Q2 P-MOSFET, the main switch, slow turn-on\n\nThe output splits into LOGIC and MOTOR. MOTOR goes through a removable link.\n\nAlso: bulk capacitor and TVS on LOGIC, TVS on MOTOR, battery light after Q2,\nunpopulated cutoff parts that can pull Q2 off.\n\nGround: J1 pin 1 joins the ground plane directly. No J4 or J5."
+	(text "DRAW THIS SHEET FIRST, from your own sketch. See PCB session 1 in docs/learn/pcb.md.\n\nMain parts, in no particular order:\n- U1 INA260 current sensor, with R30 as a bypass\n- Q1 P-MOSFET, blocks a reversed battery\n- F1 fuse, 10 A, with D1 across it\n- J1 battery connector (XT30 male)\n- Q2 P-MOSFET, the main switch, slow turn-on\n\nThe output splits into LOGIC and MOTOR. MOTOR goes through a removable link.\n\nAlso: bulk capacitor and TVS on LOGIC, TVS on MOTOR, a battery light,\nunpopulated cutoff parts that can pull Q2 off.\n\nGround: J1 pin 1 joins the ground plane directly. No J4 or J5."
 		(exclude_from_sim no)
 		(at 20 85 0)
 		(effects
