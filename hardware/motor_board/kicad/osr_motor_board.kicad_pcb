@@ -1413,7 +1413,7 @@
 			(justify left)
 		)
 	)
-	(gr_text "Brain board above, on 10 mm standoffs.\nKeep parts here under 9 mm tall,\nor put them on the underside."
+	(gr_text "Brain board above, on 12 mm standoffs.\nKeep parts here under 9 mm tall,\nor put them on the underside."
 		(at 80 185 0)
 		(layer "Dwgs.User")
 		(uuid "245137aa-a27d-4d52-a6fd-3d72d859d0dc")

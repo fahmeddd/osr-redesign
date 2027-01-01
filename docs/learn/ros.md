@@ -480,7 +480,7 @@ Your rover has three unknowns, so its `A` has three columns. How many rows?
 
 ### Build
 
-Write the estimator as a plain function with no ROS in it, and test it. Then wrap it in a node that publishes its own odometry. Use `numpy.linalg.lstsq`, but first solve a two-wheel case by hand, so you know what it should say.
+Write the estimator as a plain function with no ROS in it, and test it. Then wrap it in a node that publishes its own odometry. Wheel speeds and steering angles arrive in two separate messages, so check that their time stamps match before you combine them. Use `numpy.linalg.lstsq`, but first solve a two-wheel case by hand, so you know what it should say.
 
 Your session 1 fix has to be in place. Why would this estimator notice if it weren't?
 
@@ -634,7 +634,7 @@ An IMU measures turn rate without touching the ground. Its weakness is **bias**:
 ### Build
 
 1. Add a pretend gyro to the virtual board: the true turn rate, plus random noise of 0.01 rad/s, plus a constant bias of 0.01 rad/s. Your filter isn't allowed to read the bias.
-2. Write a filter that tracks heading **and** the gyro's bias.
+2. Write a filter that tracks heading **and** the gyro's bias. Compare the gyro with session 6's turn rate, which leaves out a wheel it has caught slipping, not session 5's.
 3. Decide what it does when the wheels and the gyro strongly disagree.
 
 <details>
@@ -658,6 +658,7 @@ Drive for 60 s with gentle turns. For 5 s in the middle, all three left wheels s
 - [ ] The fused heading ends within 5° of the truth
 - [ ] It beats wheels alone **and** gyro alone on the same run
 - [ ] You can show the bias estimate settling near 0.01 rad/s
+- [ ] Repeat with only the left middle wheel slipping by 20%. The fused heading still ends within 5°
 
 ### Explain
 
@@ -721,11 +722,12 @@ The simulator isn't ready for your nodes yet. Read its guide and work out what i
 - It has no IMU.
 - Its wheels aren't where `osr_params.yaml` says. The middle ones touch the ground about 0.274 m from the center line, not 0.253 m, and 2 cm ahead of center. Work out all six from the URDF, or you'll mistake a wrong setting for slip.
 - It has an empty, flat world.
-- Its wheels collide as simple shapes, which is fine on flat ground. Rough ground needs shapes for the legs too.
+- Only its wheels and body can touch anything. That is fine for flat ground, a ramp, or a bump up to 4 cm high across both sides. For a bump under one side, or a higher one, launch with `collision:=mesh`. It is slower, but with the simple shapes a back wheel can sink into the bump.
+- Only the front half of each leg pivots. The back wheels are fixed to the body, unlike on the real rover.
 
 </details>
 
-Take them in the order you can test them. Get flat ground working end to end before you add a single bump. Gazebo also needs to tell you the rover's true position, so find out how.
+Take them in the order you can test them. Get flat ground working end to end before you add a single bump. Start with one 4 cm high and 10 cm long that runs across the rover's whole path, and drive straight at it. Gazebo also needs to tell you the rover's true position, so find out how.
 
 <details>
 <summary>Hint: the true position</summary>
@@ -734,11 +736,38 @@ Look up Gazebo's `OdometryPublisher` system plugin. It goes in the rover's URDF,
 
 </details>
 
+<details>
+<summary>Hint: adding a bump</summary>
+
+You don't need a new world. Save this as `bump.sdf`:
+
+```xml
+<?xml version="1.0"?>
+<sdf version="1.9">
+  <model name="bump">
+    <static>true</static>
+    <link name="link">
+      <pose>1.0 0 0.02 0 0 0</pose>
+      <collision name="c"><geometry><box><size>0.1 1.5 0.04</size></box></geometry></collision>
+      <visual name="v"><geometry><box><size>0.1 1.5 0.04</size></box></geometry></visual>
+    </link>
+  </model>
+</sdf>
+```
+
+Then, while Gazebo runs, drop it in 1 m ahead of the start. Use the file's full path:
+
+```bash
+ros2 run ros_gz_sim create -file /full/path/to/bump.sdf -name bump
+```
+
+</details>
+
 ### Finish line
 
 - [ ] Your estimator runs in Gazebo with no changes to its math, only its settings
 - [ ] On flat ground, after one 1.5 m square, its position is within 0.4 m of the true one, and much closer than `/odom`. The wheels are enough for this. You don't need an IMU
-- [ ] On one bump or ramp, you have a plot of estimate against truth, and a written reason for the biggest error
+- [ ] On one bump or ramp, you have a plot of estimate minus truth over time, and a written reason for the biggest error
 
 ### Explain
 
@@ -749,7 +778,7 @@ Look up Gazebo's `OdometryPublisher` system plugin. It goes in the rover's URDF,
 <details>
 <summary>Check your explanations</summary>
 
-1. The distance. The wheels measure along the slope, which is longer than the same trip on a flat map. On a bump, some wheels also climb while others don't, so they stop agreeing.
+1. The distance. The wheels measure along the slope, which is longer than the same trip on a flat map. On a bump, some wheels need to travel farther than others, but Gazebo's motors hold them all at the same speed. So the tires scrape while the encoders still agree, and your session 6 detector sees nothing. If the rover gets stuck with its wheels turning, your estimate drives on without it.
 2. Make the case smaller until you can work out the answer by hand, such as one second straight ahead. Check what goes into your code before you check what comes out.
 3. Some examples: parts that bend, loose gears, a sagging battery, late messages, and ground that is never the same twice.
 
@@ -804,7 +833,7 @@ The outer back corner is $0.310 + 0.075 = 0.385$ m back and $0.177 + 0.026 = 0.2
 
 ### Build
 
-Write your own A* on a map you draw in a text file. Then feed the route to your session 3 node as a list of points. Decide whether diagonal moves are allowed, what they cost, and how you thin out a route with a point in every square.
+Write your own A* on a map you draw in a text file. Then feed the route to your session 3 node as a list of points. If planning and driving are separate nodes, a route sent once at startup can get lost before the other node is listening. How will you make sure it arrives? Decide whether diagonal moves are allowed, what they cost, and how you thin out a route with a point in every square. Get it working on `/odom` first. Then steer by your session 7 estimate instead, make a wheel slip, and compare.
 
 <details>
 <summary>Hint 2: it circles one of the points forever</summary>
@@ -894,7 +923,7 @@ Turn 18 rad/s² into m/s² with the wheel radius. Then, how far does something g
 <details>
 <summary>Check your predictions</summary>
 
-$18 \times 0.075 = 1.35$ m/s², so $0.4^2 / (2 \times 1.35) \approx 0.06$ m. One 0.05 s tick at 0.4 m/s adds 0.02 m. A real rover will need more, so measure it.
+$18 \times 0.075 = 1.35$ m/s², so $0.4^2 / (2 \times 1.35) \approx 0.06$ m. One 0.05 s tick at 0.4 m/s adds 0.02 m. Every other wait adds too: obstacles published 10 times a second can be 0.1 s late, which is another 0.04 m. A real rover will need more, so measure it.
 
 Turning tighter than 0.45 m is out, so at speed $v$ the turn rate can't be more than $v / 0.45$. The wheels can only change speed so fast, and the steering needs time to swing. Those are limits on the next moment too.
 
@@ -902,7 +931,7 @@ Turning tighter than 0.45 m is out, so at speed $v$ the turn rate can't be more 
 
 ### Build
 
-Follow your session 9 route, and avoid obstacles that aren't on its map. There is no distance sensor yet, so publish pretend obstacles. A real sensor would see everything nearby, so publish the mapped obstacles as well as the surprises. Write the "can I still stop?" check first, and test it alone, before any scoring.
+Follow your session 9 route, and avoid obstacles that aren't on its map. There is no distance sensor yet, so publish pretend obstacles. A real sensor would see everything nearby, so publish the mapped obstacles as well as the surprises. A `MarkerArray` message works well, because RViz can also draw it once you add it as a display. Write the "can I still stop?" check first, and test it alone, before any scoring.
 
 <details>
 <summary>Hint 2: it wanders instead of giving up</summary>

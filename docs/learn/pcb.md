@@ -102,7 +102,7 @@ At the first instant the MOSFET is off, but the diode isn't. What voltage does i
 Use a full 4-cell battery at 16.8 V, and 2000 µF in total on the board.
 
 1. **Heat.** Each MOSFET has 5 mΩ of resistance and carries 10 A. How many watts is that? If you could only find a 10 mΩ part, would you still be comfortable?
-2. **Gate protection.** Most MOSFETs allow 20 V between gate and source. Is 16.8 V safe? Think about the moment the battery is plugged in. What part would you add, and between which pins?
+2. **Gate protection.** Many MOSFETs allow 20 V between gate and source, and some only 16 V. Is 16.8 V safe? Think about the moment the battery is plugged in. What part would you add, and between which pins?
 3. **Inrush.** Empty capacitors look like a short circuit. If Q2 takes 20 ms to turn on, what current fills them? What sets the current if Q2 turns on instantly?
 4. **Can Q2 survive turning on?** Halfway through, Q2 has both voltage across it and current through it. How much energy ends up in it as heat? What average power is that over the 20 ms?
 
@@ -130,7 +130,7 @@ Heat in a resistance: $P = I^2R$. Current into a capacitor: $I = C\,\Delta V/\De
 
    **Safety rule: connect no capacitor, TVS diode or other load from ground to any net before Q1.** Work out why: reverse the battery, and trace the current through a TVS placed there and then through D1. Does the fuse help? **Second rule: bulk capacitors go after Q2.** What would happen at the plug if they didn't?
 3. Design Q2's gate circuit. Your capacitor makes it turn on slowly. Does it also turn **off** slowly, and what happens to Q2 if it does that while the rover is drawing 10 A? Does anything switch Q2 on by itself when the battery is plugged in?
-4. Choose Q1 and Q2 in JLCPCB's parts library. From your four numbers, write down the ratings you need **before** you search. Then find the "safe operating area" graph in the datasheet. It uses volts, amps and time, not joules, so mark the worst moment: the full battery voltage across Q2 with your answer to number 3 flowing. Compare it with the curve for a pulse at least as long as your turn-on.
+4. Choose Q1 and Q2 in JLCPCB's parts library. From your four numbers, write down the ratings you need **before** you search. Then find the "safe operating area" graph in the datasheet. It uses volts, amps and time, not joules, so mark the worst moment: the full battery voltage across Q2 with your answer to number 3 flowing. Compare it with the curve for a pulse at least as long as your turn-on. Some graphs stop at 1 ms, which tells you nothing about a 15 ms turn-on. Then choose a part whose graph has a curve of 10 ms or longer.
 
 <details>
 <summary>Check your placement</summary>
@@ -145,12 +145,12 @@ Heat in a resistance: $P = I^2R$. Current into a capacitor: $I = C\,\Delta V/\De
 <summary>Check Q2's gate circuit</summary>
 
 - **Gate to drain, about 100 nF:** makes the output rise in a steady line.
-- **Gate to source, about 1 µF, 220 kΩ and the 12 V zener:** the capacitor has to be about ten times the first one. Otherwise, plugging in the battery pulls the gate down and turns Q2 on by itself.
-- **A changeover switch (SPDT), not a simple on/off one.** "On" joins the gate to ground through 100 kΩ. "Off" joins the gate to the source through 100 Ω.
+- **Gate to source, about 2.2 µF, 220 kΩ and the 12 V zener:** the capacitor has to be at least twenty times the first one. Otherwise, plugging in the battery pulls the gate down and turns Q2 on by itself. Ceramic capacitors lose some of their value under voltage, so check the one you choose at 12 V. A MOSFET with a minimum threshold of 2 V is safer here than one with 1 V.
+- **A changeover switch (SPDT), not a simple on/off one.** "On" joins the gate to ground through 100 kΩ. "Off" joins the gate to the source through 100 Ω. If the "off" wire breaks, Q2 turns off slowly and can burn out, so mount the switch on the board or use a locking plug. Stop the motors before you switch off.
 
 With only the 220 kΩ to turn it off, Q2 takes most of a second to turn off. In a simulation at 5 A, that put about 7 J into it, 25 times the heat of turning on. With the 100 Ω, it was under a thousandth of a joule at 10 A.
 
-These are starting values, simulated with a generic MOSFET. They turn on in about 12 ms with a 2.7 A peak. Redo number 3 for your part, and use capacitors rated for 50 V. For Q1, use a gate resistor of about 47 kΩ.
+These are starting values, simulated with models fitted to real datasheets, not tested on hardware. They turn on in about 12 to 20 ms with a peak of 2 to 3 A. Keep loads off until the board is up, and never switch on into a suspected short: the fuse is too slow to save Q2. Redo number 3 for your part, and use capacitors rated for 50 V. For Q1, use a gate resistor of about 47 kΩ.
 
 </details>
 
@@ -160,7 +160,7 @@ These are starting values, simulated with a generic MOSFET. They turn on in abou
 - P-channel, 40 V or more from drain to source, because of the plug-in spike
 - 5 mΩ or less at a gate voltage of −10 V
 - A large metal tab or pad for heat, such as TO-252 or PDFN 5×6
-- Good stock, and a datasheet with a safe-operating-area graph
+- Good stock, and a datasheet whose safe-operating-area graph has a curve of 10 ms or longer
 
 If the graph doesn't allow your turn-on with room to spare, use less capacitance or a bigger MOSFET. The same part can do both jobs, which keeps the parts list short.
 
@@ -302,7 +302,7 @@ J21 joins your board to JPL's brain board, which you aren't changing. Here you g
 
 1. Draw the **Brain board connector** sheet using the pin table in the [design sheet](../../hardware/motor_board/README.md#connector-to-the-brain-board). Read only that section for now. Name the symbol exactly `J21`, so that it matches the one already on the board in session 6.
 2. Check every pin twice, in two different ways: once against JPL's schematic PDF, and once in JPL's layout by clicking on the pads.
-3. Add the Pi power connector (a locking 2-pin plug with the 5 V Pi rail and ground, for a short USB-C lead), the servo board socket, and a 4.7 kΩ pull-up to 3.3 V on each of the three stop lines. JPL's schematic shows pull-ups (R2–R4) **or** pull-downs (R12–R14). Fit only the pull-ups. Ignore the sheet note's line about STOP until session 5.
+3. Add the Pi power connector (a locking 2-pin plug with the 5 V Pi rail and ground, for a short USB-C lead), the servo board socket, and a 4.7 kΩ pull-up to 3.3 V on each of the three stop lines. JPL's schematic shows pull-ups (R2–R4) **or** pull-downs (R12–R14). Fit only the pull-ups. Add one more 4.7 kΩ pull-up to 3.3 V, on RXD. JPL's brain board already has one there, R11. Find what voltage it goes to, and work out why you'll leave it off. Ignore the sheet note's line about STOP until session 5.
 
 ### Finish line
 
@@ -323,6 +323,8 @@ J21 joins your board to JPL's brain board, which you aren't changing. Here you g
 1. Repeating a check repeats the same misreading. A different route makes different mistakes.
 2. Its receive pin. One side's output is the other side's input.
 3. Both supplies drive the same 5 V line, so they fight, and the adapter tries to power the whole rover.
+
+And R11: it pulls RXD up to 5 V, but a Pi's pins are made for 3.3 V. The RoboClaws can only pull that line low, so it does need a pull-up. Yours goes to 3.3 V instead.
 
 </details>
 

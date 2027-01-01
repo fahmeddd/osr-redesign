@@ -102,7 +102,7 @@ Only the battery input, J1, is a male XT30 on this board, so a battery can't be 
 ## Space
 
 - Keep JPL's outline, mounting holes and reference designators (J21, U1 and so on).
-- The brain board covers part of the top on 10 mm standoffs. Put tall parts underneath, where there is 30 mm.
+- The brain board covers part of the top on 12 mm standoffs (JPL uses 10 mm, which is too short for J21). Put tall parts underneath, where there is 30 mm.
 - The RoboClaws occupy about 95 × 85 mm, on both faces. **Each driver board has to fit that area,** one on top and one underneath. Draw that outline and its mounting holes before ordering this board.
 - Correct the PCA9685 and INA260 footprints, which don't line up on the stock board.
 - D1's printed arrow on the stock board points the opposite way from the schematic. Follow the schematic and draw a clear cathode bar.
@@ -117,8 +117,8 @@ Only the battery input, J1, is a male XT30 on this board, so a battery can't be 
 - [ ] The main switch's gate circuit simulated with the chosen MOSFET: plugging in while off, turning on, and turning off at 10 A. Each stays inside its safe-operating-area graph
 - [ ] ERC and DRC pass with zero errors, and heights checked in the 3D view
 - [ ] Layout printed at full size with the real parts laid on it
-- [ ] The Pi's serial input checked. JPL's brain board pulls RXD up to 5 V through R11 (4.7 kΩ), and a Pi's pins are made for 3.3 V. Find out how JPL's builds cope before you connect a Pi
-- [ ] J21's mated height checked in the connector datasheets against JPL's 10 mm standoffs. JPL's 3D models suggest it needs about 11.3 mm
+- [ ] RXD (J21 pin 4) has a 4.7 kΩ pull-up to **3.3 V** on this board, and R11 is left off the brain board when you solder it. The RoboClaws need a pull-up there, but R11 goes to 5 V and a Pi's pins are made for 3.3 V. If your brain board already has R11, cut it out
+- [ ] Brain board mounted on **12 mm** M2.5 standoffs, not JPL's 10 mm. J21 and its mate bottom out with the boards about 11.4 mm apart, so 10 mm would bend them. Plug the two connectors together and measure before you solder J21
 
 ## Pass marks
 
