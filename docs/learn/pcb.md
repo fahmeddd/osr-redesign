@@ -148,7 +148,7 @@ Heat in a resistance: $P = I^2R$. Current into a capacitor: $I = C\,\Delta V/\De
 - **Gate to source, about 2.2 µF, 220 kΩ and the 12 V zener:** the capacitor has to be at least twenty times the first one. Otherwise, plugging in the battery pulls the gate down and turns Q2 on by itself. Ceramic capacitors lose some of their value under voltage, so check the one you choose at 12 V. A MOSFET with a minimum threshold of 2 V is safer here than one with 1 V.
 - **A changeover switch (SPDT), not a simple on/off one.** "On" joins the gate to ground through 100 kΩ. "Off" joins the gate to the source through 100 Ω. If the "off" wire breaks, Q2 turns off slowly and can burn out, so mount the switch on the board or use a locking plug. Stop the motors before you switch off.
 
-With only the 220 kΩ to turn it off, Q2 takes most of a second to turn off. In a simulation at 5 A, that put about 7 J into it, 25 times the heat of turning on. With the 100 Ω, it was under a thousandth of a joule at 10 A.
+With only the 220 kΩ to turn it off, Q2 takes half a second or more to turn off. In simulations at 5 A, that put 5 to 16 J into it, at least 15 times the heat of turning on. With the 100 Ω, it was under a thousandth of a joule at 10 A.
 
 These are starting values, simulated with models fitted to real datasheets, not tested on hardware. They turn on in about 12 to 20 ms with a peak of 2 to 3 A. Keep loads off until the board is up, and never switch on into a suspected short: the fuse is too slow to save Q2. Redo number 3 for your part, and use capacitors rated for 50 V. For Q1, use a gate resistor of about 47 kΩ.
 
@@ -279,7 +279,7 @@ Without notes: which part must the fuse be closest to, and why? Then list the th
 
 **Skill:** connectors and pin tables
 
-J21 joins your board to JPL's brain board, which you aren't changing. Here you get no freedom at all, which is its own skill.
+J21 joins your board to JPL's brain board, whose design you aren't changing. Here you get no freedom at all, which is its own skill.
 
 ### Predict
 

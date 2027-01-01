@@ -778,7 +778,7 @@ ros2 run ros_gz_sim create -file /full/path/to/bump.sdf -name bump
 <details>
 <summary>Check your explanations</summary>
 
-1. The distance. The wheels measure along the slope, which is longer than the same trip on a flat map. On a bump, some wheels need to travel farther than others, but Gazebo's motors hold them all at the same speed. So the tires scrape while the encoders still agree, and your session 6 detector sees nothing. If the rover gets stuck with its wheels turning, your estimate drives on without it.
+1. The distance. The wheels measure along the slope, which is longer than the same trip on a flat map. If you drive straight at a bump, some wheels need to travel farther than others, but Gazebo's motors hold them all at the same speed. So the tires scrape while the encoders still agree, and your session 6 detector sees nothing. If the rover gets stuck with its wheels turning, your estimate drives on without it.
 2. Make the case smaller until you can work out the answer by hand, such as one second straight ahead. Check what goes into your code before you check what comes out.
 3. Some examples: parts that bend, loose gears, a sagging battery, late messages, and ground that is never the same twice.
 

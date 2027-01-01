@@ -1,6 +1,6 @@
 # My motor board
 
-JPL's control board is really two boards. The **brain board** holds the Raspberry Pi connection, status lights and emergency-stop inputs, and stays stock. The **motor board** takes the battery and makes the supply voltages. This folder is for my redesign of the motor board.
+JPL's control board is really two boards. The **brain board** holds the Raspberry Pi connection, status lights and emergency-stop inputs. It stays stock, except that one resistor, R11, is left off and it sits on taller standoffs (see [Before ordering](#before-ordering)). The **motor board** takes the battery and makes the supply voltages. This folder is for my redesign of the motor board.
 
 Nothing is drawn yet. This is the design sheet to draw from, and [`kicad/`](kicad) is the KiCad 10 project to draw in. The [PCB lessons](../../docs/learn/pcb.md) lead you through it sheet by sheet. They ask questions that this page answers, so each lesson says when to open it. The reasons behind each choice are in [DECISIONS.md](../../docs/DECISIONS.md). Net and pin data was read from JPL's layout file ([v2.0.3](../jpl_reference/control_board)), so confirm it against the schematic PDF as you draw.
 
