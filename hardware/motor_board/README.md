@@ -25,7 +25,7 @@ battery ─► fuse ─► reverse-battery ─► main switch ─► current ─
 | Main switch | A small changeover switch drives the gate of a second P-channel MOSFET. It turns on slowly and **off quickly** | Replaces R1, which leaks current around the switch when it is "off" |
 | Battery light (R6) | Moved after the main switch | It drains the battery whenever it is plugged in |
 | Current sensor | INA260 always fitted, with R30 as bypass for bring-up | The current budget and battery monitor depend on it |
-| MOTOR line | Separate from LOGIC, through a removable link | An emergency stop can cut the motors and leave the Pi running. Closing the link onto empty driver capacitors has no soft start, so **move it only with the main switch off** |
+| MOTOR line | Separate from LOGIC, through a removable link | An emergency stop can cut the motors and leave the Pi running. Closing the link onto empty driver capacitors has no soft start, so **close it only with the main switch off** |
 | Cutoff | Unpopulated footprints that can join the main switch's gate to its source, so it turns off quickly | Phase 4 adds the cutoff without a new board |
 
 <details>
@@ -117,12 +117,14 @@ Only the battery input, J1, is a male XT30 on this board, so a battery can't be 
 - [ ] The main switch's gate circuit simulated with the chosen MOSFET: plugging in while off, turning on, and turning off at 10 A. Each stays inside its safe-operating-area graph
 - [ ] ERC and DRC pass with zero errors, and heights checked in the 3D view
 - [ ] Layout printed at full size with the real parts laid on it
+- [ ] The Pi's serial input checked. JPL's brain board pulls RXD up to 5 V through R11 (4.7 kΩ), and a Pi's pins are made for 3.3 V. Find out how JPL's builds cope before you connect a Pi
+- [ ] J21's mated height checked in the connector datasheets against JPL's 10 mm standoffs. JPL's 3D models suggest it needs about 11.3 mm
 
 ## Pass marks
 
 First power-up is always from a bench supply at 14.8 V with a 1 A limit, never the battery. Raise the limit for each load test: about 2.5 A for the Pi rail, 5 A for both servo rails together. You need power resistors as test loads.
 
-- [ ] Fuse removed, supply the right way round, 0.1 A limit: the board stays dead. If it comes alive, D1 is backwards
+- [ ] Fuse removed, supply the right way round, 0.1 A limit, main switch **on**: the board stays dead. If it comes alive, D1 is backwards
 - [ ] Reversed supply, 0.1 A limit: almost no current flows
 - [ ] Main switch off: under 1 mA drawn at the battery lead
 - [ ] Each regulator holds within 5% from no load to full load, before its jumper is closed

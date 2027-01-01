@@ -4,7 +4,7 @@ Read [how the lessons work](../START_HERE.md#how-the-lessons-work) first. Write 
 
 Don't order anything until every box under "Before ordering" in the design sheet is ticked.
 
-**Battery safety.** A LiPo can push hundreds of amps into a short circuit and start a fire. Power the board only from a current-limited bench supply until every "Pass mark" in the design sheet is ticked. After that, unplug the battery before you work on the rover, charge or store it. The main switch is electronic, and a failed one usually stays **on**.
+**Battery safety.** A LiPo can push hundreds of amps into a short circuit and start a fire. Power the board only from a current-limited bench supply until every "Pass mark" in the design sheet is ticked **and** the hardware list in [Phase 4 of the roadmap](../ROADMAP.md#phase-4-battery-and-first-drive) is done. It adds a fuse in the battery lead and a polarity check. From then on, unplug the battery before you work on the rover, charge or store it. The main switch is electronic, and a failed one usually stays **on**.
 
 ## Set up once
 
@@ -488,7 +488,7 @@ The pull-up is on the motor board, so it leaves with the cable. What could you p
 1. Reliable means it rarely fails. Fail-safe means that when it does, it ends up in the harmless state.
 2. Nothing. On the stock board they end at the RoboClaws, so the emergency stop would be gone without any warning.
 3. Current returns along the path of its own signal when it can. Without a ground nearby, it takes a long way round, and motor current shifts what "zero volts" means for the signals.
-4. Nothing, and nobody notices. That half isn't fail-safe, so **test the button before every drive.** The Phase 4 button opens the motor power line instead, so a broken wire there stops the rover.
+4. Nothing, and nobody notices. JPL's switch SW1 can also tie a stop line straight to 3.3 V, which disables its button just as silently. That half isn't fail-safe, so **test the button before every drive.** The Phase 4 button opens the motor power line instead, so a broken wire there stops the rover.
 
 </details>
 
