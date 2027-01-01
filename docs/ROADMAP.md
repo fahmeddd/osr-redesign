@@ -15,9 +15,9 @@ For what to do first, see [START_HERE.md](START_HERE.md). The reasons behind the
 - [x] Fix the wheel angle and motor current that JPL's RoboClaw driver reports
 - [x] Stop the rover if its position updates stop
 - [ ] Get the playground running on my own laptop
-- [ ] Fix the back-wheel steering (exercise 3 in the playground guide)
+- [ ] Fix the back-wheel steering ([ROS session 1](learn/ros.md#session-1-why-do-the-back-wheels-scrape))
 - [ ] Drive the same code in JPL's [Gazebo simulation](../ROS/osr_gazebo), which adds real physics
-- [ ] Drive to a chosen point, then plan a route around obstacles ([sessions 3, 9 and 10](START_HERE.md#where-this-goes-next-a-rover-that-finds-its-own-way))
+- [ ] Drive to a chosen point, then plan a route around obstacles ([ROS sessions 3, 9 and 10](learn/ros.md))
 - [ ] Offer the fixes back to JPL
 
 ## Phase 1: Control board and Pi

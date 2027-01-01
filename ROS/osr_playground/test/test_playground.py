@@ -54,7 +54,7 @@ def test_front_and_middle_wheels_roll_cleanly(kin, radius, v):
     assert max(s[k] for k in SPOT if 'back' not in k) < 1e-9
 
 
-@pytest.mark.xfail(reason='The first exercise in docs/START_HERE.md: improve the back-wheel steering')
+@pytest.mark.xfail(reason='ROS session 1 in docs/learn/ros.md: improve the back-wheel steering')
 def test_back_wheels_roll_cleanly(kin):
     # Left and right turns, forward and reverse. All of them have to pass together.
     assert max(max(s['left_back'], s['right_back'])

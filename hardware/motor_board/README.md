@@ -2,7 +2,7 @@
 
 JPL's control board is really two boards. The **brain board** holds the Raspberry Pi connection, status lights and emergency-stop inputs, and stays stock. The **motor board** takes the battery and makes the supply voltages. This folder is for my redesign of the motor board.
 
-Nothing is drawn yet. This is the design sheet to draw from, and [`kicad/`](kicad) is the KiCad 10 project to draw in. [START_HERE.md](../../docs/START_HERE.md) walks through the first sheet. The reasons behind each choice are in [DECISIONS.md](../../docs/DECISIONS.md). Net and pin data was read from JPL's layout file ([v2.0.3](../jpl_reference/control_board)), so confirm it against the schematic PDF as you draw.
+Nothing is drawn yet. This is the design sheet to draw from, and [`kicad/`](kicad) is the KiCad 10 project to draw in. The [PCB lessons](../../docs/learn/pcb.md) lead you through it sheet by sheet. They ask questions that this page answers, so each lesson says when to open it. The reasons behind each choice are in [DECISIONS.md](../../docs/DECISIONS.md). Net and pin data was read from JPL's layout file ([v2.0.3](../jpl_reference/control_board)), so confirm it against the schematic PDF as you draw.
 
 **This board stays in the rover for good.** It is the power and Pi board. It carries RoboClaws in Phase 2. In Phase 3, two driver boards take their place.
 
@@ -28,7 +28,12 @@ battery ─► fuse ─► reverse-battery ─► main switch ─► current ─
 | MOTOR line | Separate from LOGIC, through a removable link | An emergency stop can cut the motors and leave the Pi running |
 | Cutoff | Unpopulated footprints that can pull the main-switch gate off | Phase 4 adds the cutoff without a new board |
 
+<details>
+<summary>Which way round the main switch goes (the answer to part of PCB session 1)</summary>
+
 When both MOSFETs are placed correctly, the main switch's own body diode still lets braking current back to the battery while it is off. Check this in the schematic: source toward the battery, drain toward the rover.
+
+</details>
 
 **Plugging in a battery causes a voltage spike.** The cable's inductance and the board's ceramic capacitors ring like a bell, to about twice the supply or more. For 16.8 V, plan on 34–40 V. So:
 

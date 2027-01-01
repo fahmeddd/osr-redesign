@@ -2,6 +2,8 @@
 
 Why the design is the way it is. Each entry gives the choice, the reason, what was rejected, and what would change it. If a decision turns out wrong, edit it here and say why.
 
+**Learning as you go?** This file gives away answers. Do the matching [lesson](START_HERE.md) first, then compare your reasoning with this.
+
 Checked against JPL's board files, datasheets and running code in December 2026. Nothing has been measured on hardware yet.
 
 ## Whole rover

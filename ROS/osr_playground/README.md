@@ -59,33 +59,66 @@ On the real rover, JPL splits this job between two nodes: `roboclaw_wrapper` for
 
 Three details matter. Angles and speeds are for the **wheel**, after the gearbox. Always publish all six drive names and all four corner names, because JPL's `rover` node waits for all ten before it publishes `/odom`. And if the board can't read its encoders, it should stop the motors, not keep driving.
 
-Two sign rules will catch you out. The right-hand motors are mounted mirrored, so "forward" is a **negative** speed for them. And JPL measures steering angles with the z axis pointing **down**, so a left turn is a negative angle on the front wheels.
+Two sign rules will catch you out.
 
-## 3. The math, from the ground up
+<details>
+<summary>The two sign rules (the first gives away part of ROS session 2)</summary>
 
-**Speed.** A wheel of radius $r$ spinning at $\omega_\text{wheel}$ radians per second rolls forward at
+The right-hand motors are mounted mirrored, so "forward" is a **negative** speed for them. And JPL measures steering angles with the z axis pointing **down**, so a left turn is a negative angle on the front wheels.
+
+</details>
+
+## 3. The math, as questions
+
+Try each one on paper before you open it. [ROS session 1](../../docs/learn/ros.md#session-1-why-do-the-back-wheels-scrape) uses the second, so do that session first if you want to work it out yourself.
+
+**Speed.** A wheel has a radius of 0.075 m. How far does it roll in one radian of turning? How many radians per second does it need for 0.4 m/s?
+
+<details>
+<summary>Check your answer</summary>
+
+One radian of turning rolls the wheel forward by one radius, so
 
 $$v = \omega_\text{wheel}\, r$$
 
-With $r = 0.075$ m, driving at 0.4 m/s needs $0.4 / 0.075 = 5.33$ rad/s.
+and 0.4 m/s needs $0.4 / 0.075 = 5.33$ rad/s.
 
-**Turning.** When the rover turns, its whole body swings around one point on the ground. Call the distance from that point to the rover's center $R$, the turning radius. If the body rotates at $\omega$, then
+</details>
 
-$$R = \frac{v}{\omega}$$
+**Turning.** When the rover turns, its whole body swings around one point on the ground. Call the distance from that point to the rover's center $R$. If the body rotates at $\omega$, how fast does the center move? Which of the front wheels has to steer more sharply, and why do all six wheels need different speeds?
+
+<details>
+<summary>Check your answer (gives away part of ROS session 1)</summary>
+
+The center moves at $v = \omega R$, so $R = v/\omega$.
 
 A wheel rolls without scraping only if it points at a right angle to the line joining it to that point. For a front wheel, $d_3$ ahead of center and $d_1$ to the side, that gives
 
 $$\theta_\text{inner} = \arctan\frac{d_3}{R - d_1} \qquad \theta_\text{outer} = \arctan\frac{d_3}{R + d_1}$$
 
-The inner wheel is closer to the center of the turn, so it steers more sharply and travels a shorter path. That is why all six wheels need different speeds.
+The inner wheel is closer to the center of the turn, so it steers more sharply and travels a shorter path.
 
-**Knowing where you are (odometry).** The middle wheels never steer. If the left one rolls at $v_L$ and the right one at $v_R$, and each sits $d_4$ from the centerline, then
+</details>
+
+**Knowing where you are.** The middle wheels never steer. The left one rolls at $v_L$ and the right one at $v_R$, and each sits $d_4$ from the center line. What is the rover's forward speed? What is its turn rate? Check your formulas with both wheels equal, then with one the exact opposite of the other.
+
+<details>
+<summary>Check your answer</summary>
 
 $$v = \frac{v_L + v_R}{2} \qquad \omega = \frac{v_R - v_L}{2\,d_4}$$
 
-Add up those small movements over time and you have a position. JPL's `rover` node publishes it on `/odom`.
+Equal wheels give no turn. Opposite wheels give no forward speed, which is a spin on the spot. Add up those small movements over time and you have a position. This is called **odometry**, and JPL's `rover` node publishes it on `/odom`.
 
-> **The catch:** odometry is where the rover *thinks* it is. If a wheel slips, the estimate drifts and nothing here can tell. This playground has no slip, so RViz draws the estimate as if it were the truth. JPL's Gazebo simulation adds real physics, and it's the natural next step.
+</details>
+
+**The catch.** `/odom` is where the rover *thinks* it is. What would make it wrong, and could anything in this playground notice?
+
+<details>
+<summary>Check your answer</summary>
+
+If a wheel slips, the estimate drifts and nothing here can tell. This playground has no slip, so RViz draws the estimate as if it were the truth. From [ROS session 4](../../docs/learn/ros.md#session-4-make-a-wheel-slip) on, you fix that.
+
+</details>
 
 ## 4. Look inside while it runs
 
@@ -114,31 +147,17 @@ If the rover stops getting position updates, or stops getting closer to its targ
 
 The rover keeps going for 2 seconds after your last key press, then stops. That is the board's safety timeout. If the computer crashes, the rover must not drive on forever, so your PCB needs one too.
 
-## 5. Exercises, in order
+## 5. Exercises
 
-**1. Change the mission.** In `osr_playground/drive_square.py`, change `side` from 1.5 to 1.0. Run it again. Then try a triangle: find every place that assumes four sides.
+Write down what you expect before you run each one.
 
-**2. Make the motors worse.** In `launch/playground.launch.py`, find the `virtual_board` line and add `parameters=[{'max_accel': 3.0}]`. This is a weak motor or a heavy rover. Watch how the corners change, and work out why.
+**Warm-up 1: change the mission.** In `osr_playground/drive_square.py`, change `side` from 1.5 to 1.0 and run it again. Then make it drive a triangle. First, without running anything, list every place that assumes four sides. How far does the rover have to turn at each corner of a triangle? It isn't 60°.
 
-**3. Improve JPL's back-wheel steering.** *[START_HERE.md](../../docs/START_HERE.md) walks through this one step by step.* The back wheels sit $d_2 = 0.310$ m from center and the front wheels $d_3 = 0.274$ m. In normal turns, JPL's code uses $d_3$ for both, so the back wheels point slightly wrong and scrape:
+**Warm-up 2: make the motors worse.** In `launch/playground.launch.py`, find the `virtual_board` line and add `parameters=[{'max_accel': 3.0}]`. This is a weak motor or a heavy rover. Predict what happens at the corners, then watch. Were you right, and why does it happen?
 
-| Turning radius | Back-wheel scrape, as a share of driving speed |
-|---|---|
-| 3 m | 1.2% |
-| 1 m | 3.6% |
-| 0.45 m (tightest) | 8.0% |
+**Then the lessons.** [START_HERE.md](../../docs/START_HERE.md) explains how they work, and [the ROS track](../../docs/learn/ros.md) begins with the back wheels of JPL's rover, which scrape in every turn.
 
-The fix belongs in `calculate_corner_positions` and `calculate_drive_velocities`, in `ROS/osr_control/osr_control/kinematics.py`. A test is already waiting for it:
-
-```bash
-cd ~/osr_ws/src/osr-rover-code/ROS/osr_playground && python3 -m pytest test
-```
-
-The test checks left and right turns, forward and in reverse. It reports `1 xfailed` now, meaning "known not to work yet". When your fix is right it says `1 xpassed`. Hint: JPL's turn-on-the-spot function already uses $d_2$ correctly. One of JPL's own tests, `test_corner_positions_use_closest_and_farthest`, checks for the old angles, so it will fail until you update it too.
-
-**4. Write your own node.** Subscribe to `/drive_state` and publish the total distance driven. It's about 25 lines, and `drive_square.py` shows the pattern.
-
-**5. Start the real board node.** Copy `virtual_board.py` to `my_board.py`, and replace the simulated motors with messages to a microcontroller. You can start this with only a microcontroller on your desk, long before the PCB is done.
+**Later: start the real board node.** Copy `virtual_board.py` to `my_board.py`, and replace the simulated motors with messages to a microcontroller. You can start this with only a microcontroller on your desk, long before the PCB is done. Before you begin, write down what it must do when it can't read an encoder, and when the computer goes quiet.
 
 ## Credits
 

@@ -37,7 +37,8 @@ The rover drives a 1.5 m square in a 3D viewer. The [playground guide](ROS/osr_p
 
 | Folder | What it is | From |
 |---|---|---|
-| [`docs/START_HERE.md`](docs/START_HERE.md) | First session for ROS and for the PCB | New |
+| [`docs/START_HERE.md`](docs/START_HERE.md) | How the lessons work, and a few questions to find your level | New |
+| [`docs/learn`](docs/learn) | The lessons, [ROS](docs/learn/ros.md) and [PCB](docs/learn/pcb.md), and a [progress map](docs/learn/progress.md) | New |
 | [`docs/ROADMAP.md`](docs/ROADMAP.md) | The plan, phase by phase | New |
 | [`docs/DECISIONS.md`](docs/DECISIONS.md) | Why each choice was made, and what would change it | New |
 | [`ROS/osr_playground`](ROS/osr_playground) | Virtual control board, rover model and guide | New |
